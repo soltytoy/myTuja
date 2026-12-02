@@ -235,7 +235,7 @@
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
         <div id="tickerTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세(프리마켓·주간거래 포함), 최근 종가 및 환율 새로고침" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
+          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세(프리마켓·애프터마켓 포함), 최근 종가 및 환율 새로고침" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
             ↻ 전종목 시세
           </button>
           <button type="button" onclick="openAddTickerModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition no-wrap cursor-pointer">
@@ -460,12 +460,12 @@
 
           <div class="form-field min-w-[138px]">
             <div class="flex items-center gap-1 mb-1">
-              <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center" title="정규장 및 프리마켓·주간거래(시간외) 실시간 시세를 반영합니다">실시간 현재가 ($)</label>
+              <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center" title="정규장 및 프리마켓·애프터마켓(시간외) 실시간 시세를 반영합니다">실시간 현재가 ($)</label>
               <span aria-hidden="true" class="px-2.5 text-xs font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">조회</span>
             </div>
             <div class="flex gap-1">
               <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-slate-800 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
-              <button type="button" onclick="applyCurrentPrice()" title="입력한 현재가 반영 (빈칸일 경우 API로 정규장/프리마켓/주간거래 현재가·최근종가 조회)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+              <button type="button" onclick="applyCurrentPrice()" title="입력한 현재가 반영 (빈칸일 경우 API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
                 조회
               </button>
             </div>
@@ -831,7 +831,7 @@
               표시
             </button>
           </div>
-          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·주간거래 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
+          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
         </div>
 
         <div id="apiTestResult" class="hidden rounded-xl p-3 text-xs font-bold"></div>
@@ -2583,11 +2583,11 @@
         if (prov === 'finnhub') {
           keyInput.placeholder = 'Finnhub API Key 입력 (예: cxxxxxxxxxxxxx)';
           helpLink.href = 'https://finnhub.io/register';
-          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 정규장·프리마켓·시간외 실시간 현재가와 가장 최근 정규장 종가 조회를 지원합니다.';
+          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 정규장·프리마켓·애프터마켓(시간외) 실시간 현재가와 가장 최근 정규장 종가 조회를 지원합니다.';
         } else {
           keyInput.placeholder = 'Twelve Data API Key 입력';
           helpLink.href = 'https://twelvedata.com/pricing';
-          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·주간거래(시간외) 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다.';
+          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다.';
         }
         if (shouldFocus) keyInput.focus();
       }
@@ -2619,7 +2619,7 @@
       }
     }
 
-    // 정규장 + 프리마켓 + 애프터/주간거래 실시간 현재가 조회
+    // 정규장 + 프리마켓 + 애프터마켓(시간외) 실시간 현재가 조회
     async function queryTickerQuote(provider, key, ticker) {
       if (provider === 'finnhub') {
         const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(ticker)}&token=${encodeURIComponent(key)}`);
@@ -2637,7 +2637,7 @@
         }
         throw new Error('유효한 시세 데이터가 없습니다. API Key 또는 티커를 확인하세요.');
       } else if (provider === 'twelvedata') {
-        // prepost=true 옵션을 포함하여 프리마켓, 애프터마켓 및 야간/주간거래 체결가까지 실시간 조회
+        // prepost=true 옵션을 포함하여 프리마켓 및 애프터마켓(시간외) 체결가까지 실시간 조회
         const [quoteRes, priceRes] = await Promise.all([
           fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(ticker)}&prepost=true&apikey=${encodeURIComponent(key)}`),
           fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(ticker)}&prepost=true&apikey=${encodeURIComponent(key)}`).catch(() => null)
@@ -2801,7 +2801,7 @@
       await fetchLiveExchangeRate(false);
       saveState();
       renderAll();
-      if (notify) showToast('전 종목 실시간 시세(프리마켓·주간거래 포함), 최근 종가 및 환율이 업데이트되었습니다.');
+      if (notify) showToast('전 종목 실시간 시세(프리마켓·애프터마켓 포함), 최근 종가 및 환율이 업데이트되었습니다.');
     }
 
     // 전역 window 바인딩 (HTML 인라인 onclick 이벤트용)
