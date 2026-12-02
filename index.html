@@ -143,7 +143,7 @@
     /* 기초 운용 설정 8개 박스 1행 고정 (좁은 화면 가로 스크롤) */
     .config-scroll {
       display: grid;
-      grid-template-columns: minmax(84px, 0.95fr) minmax(122px, 1.25fr) minmax(108px, 1.15fr) minmax(88px, 0.95fr) minmax(100px, 1.05fr) minmax(76px, 0.85fr) minmax(94px, 1fr) minmax(138px, 1.4fr);
+      grid-template-columns: minmax(84px, 0.95fr) minmax(122px, 1.25fr) minmax(108px, 1.15fr) minmax(88px, 0.95fr) minmax(100px, 1.05fr) minmax(96px, 1fr) minmax(94px, 1fr) minmax(138px, 1.4fr);
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
@@ -235,7 +235,7 @@
       <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
         <div id="tickerTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세, 최근 종가 및 환율 새로고침" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
+          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세(프리마켓·주간거래 포함), 최근 종가 및 환율 새로고침" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
             ↻ 전종목 시세
           </button>
           <button type="button" onclick="openAddTickerModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition no-wrap cursor-pointer">
@@ -339,9 +339,9 @@
         </div>
 
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현수익률</div>
+          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현손익률</div>
           <div id="ovKpiRealized" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="ovKpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">매도원금 $0.00 · 약 0원</div>
+          <div id="ovKpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">투자원금 $0.00 · 약 0원</div>
         </div>
       </section>
 
@@ -368,7 +368,7 @@
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">평가손익 / 수익률</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">잔여예수금</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">운영금대비 수익률</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익 / 실현수익률</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익 / 실현손익률</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">4.0 진행(T)</th>
               </tr>
             </thead>
@@ -392,17 +392,18 @@
           </h2>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- 일일 주문 산출 모드 전환 토글 -->
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
-              <button type="button" id="modeFixedBtn" onclick="setOrderMode('fixed')" class="px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer">
-                고정수량 기준
+            <!-- 분할수 선택 버튼 (20분할 / 40분할) -->
+            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
+              <span class="text-slate-500 font-semibold px-2 no-wrap">분할선택</span>
+              <button type="button" id="split20Btn" onclick="selectSplitPreset(20)" class="px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer">
+                20분할
               </button>
-              <button type="button" id="modeAmountBtn" onclick="setOrderMode('amount')" class="px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer">
-                금액자동 분할
+              <button type="button" id="split40Btn" onclick="selectSplitPreset(40)" class="px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer">
+                40분할
               </button>
             </div>
 
-            <!-- 일일 목표 수량 스테퍼 -->
+            <!-- 일일 목표 수량 스테퍼 (분할 선택 시 자동 계산 · 수동 조정 가능) -->
             <div id="fixedQtyStepper" class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs">
               <span class="text-slate-500 font-semibold mr-1.5 no-wrap">일일목표</span>
               <button type="button" onclick="changeTargetQty(-1)" aria-label="목표 수량 1주 감소" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">-</button>
@@ -447,9 +448,9 @@
             <input id="cfgUsd" type="text" inputmode="decimal" class="form-control font-extrabold text-blue-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="7,485.03" oninput="formatDecimalCommaInput(this)" onchange="updateBasicConfig('usd')" />
           </div>
 
-          <div class="form-field min-w-[76px]">
-            <label for="cfgSplits" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">분할수 (40)</label>
-            <input id="cfgSplits" type="number" min="10" max="100" class="form-control font-bold tabular-nums px-2 text-xs sm:text-sm text-center" value="40" onchange="updateBasicConfig('splits')" />
+          <div class="form-field min-w-[96px]">
+            <label for="cfgSplitDailySummary" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">분할수/일일매수</label>
+            <input id="cfgSplitDailySummary" type="text" readonly title="상단 분할선택(20/40) 및 일일목표 매수수량이 자동 표시됩니다" class="form-control font-extrabold text-blue-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="40 / 4주" />
           </div>
 
           <div class="form-field min-w-[94px]">
@@ -459,12 +460,12 @@
 
           <div class="form-field min-w-[138px]">
             <div class="flex items-center gap-1 mb-1">
-              <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center">실시간 현재가 ($)</label>
+              <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center" title="정규장 및 프리마켓·주간거래(시간외) 실시간 시세를 반영합니다">실시간 현재가 ($)</label>
               <span aria-hidden="true" class="px-2.5 text-xs font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">조회</span>
             </div>
             <div class="flex gap-1">
-              <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-emerald-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
-              <button type="button" onclick="applyCurrentPrice()" title="입력한 현재가 반영 (빈칸일 경우 API로 현재가·최근종가 조회)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+              <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-slate-800 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
+              <button type="button" onclick="applyCurrentPrice()" title="입력한 현재가 반영 (빈칸일 경우 API로 정규장/프리마켓/주간거래 현재가·최근종가 조회)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
                 조회
               </button>
             </div>
@@ -505,9 +506,9 @@
         </div>
 
         <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현수익률</div>
+          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현손익률</div>
           <div id="kpiRealized" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="kpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">매도원금 $0.00</div>
+          <div id="kpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">투자원금 $0.00</div>
         </div>
       </section>
 
@@ -772,8 +773,11 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="form-field">
-            <label for="newTickerSplits" class="text-xs font-extrabold text-slate-700 mb-1">분할수 (기본 40)</label>
-            <input id="newTickerSplits" type="number" min="10" max="100" value="40" class="form-control font-bold tabular-nums" />
+            <label for="newTickerSplits" class="text-xs font-extrabold text-slate-700 mb-1">분할수 선택</label>
+            <select id="newTickerSplits" class="form-control font-bold tabular-nums">
+              <option value="20">20분할</option>
+              <option value="40" selected>40분할</option>
+            </select>
           </div>
           <div class="form-field">
             <label for="newTickerTargetQty" class="text-xs font-extrabold text-slate-700 mb-1">일일 목표 수량 (주)</label>
@@ -827,7 +831,7 @@
               표시
             </button>
           </div>
-          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
+          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·주간거래 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
         </div>
 
         <div id="apiTestResult" class="hidden rounded-xl p-3 text-xs font-bold"></div>
@@ -1228,6 +1232,13 @@
       return Math.round(Number(val) || 0).toLocaleString('ko-KR') + '원';
     }
 
+    // 한국 주식시장 수익률 색상 규칙 (+ 빨간색 / - 파란색)
+    function getProfitColorClass(val) {
+      if (val > 0.000001) return 'text-rose-600';
+      if (val < -0.000001) return 'text-blue-600';
+      return 'text-slate-800';
+    }
+
     function formatKrwInput(el) {
       const digits = String(el.value).replace(/[^\d]/g, '');
       el.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
@@ -1276,6 +1287,7 @@
       const cfg = tickerObj.config;
       let totalQty = 0;
       let totalCost = 0;
+      // 잔여예수금은 실현손익을 제외한 투자원금(usdCapital) 기준으로 회수된 매도원금만 반영
       let cash = Number(cfg.usdCapital) || 0;
       let realizedPnL = 0;
       let totalSoldCost = 0;
@@ -1337,7 +1349,8 @@
           totalSoldCost += soldCost;
           totalCost = Math.max(0, totalCost - soldCost);
           totalQty -= sellQty;
-          cash += price * sellQty;
+          // 실현손익을 제외한 회수 매도원금(soldCost)만 잔여예수금에 복원
+          cash += soldCost;
 
           if (tx.tMode === 'CUSTOM') {
             tValue = Math.max(0, Number((tValue + (Number(tx.customT) || 0)).toFixed(2)));
@@ -1357,7 +1370,8 @@
           totalSoldCost += soldCost;
           totalCost = 0;
           totalQty = 0;
-          cash += price * sellQty;
+          // 실현손익을 제외한 회수 매도원금(soldCost)만 잔여예수금에 복원
+          cash += soldCost;
           tValue = 0;
           cumulativeBuyAmount = 0;
 
@@ -1392,7 +1406,8 @@
       const totalCombinedPnL = evalPnL + realizedPnL;
       const usdCap = Number(cfg.usdCapital) || 0;
       const capitalReturnPct = usdCap > 0 ? (totalCombinedPnL / usdCap) * 100 : 0;
-      const realizedReturnPct = totalSoldCost > 0 ? (realizedPnL / totalSoldCost) * 100 : 0;
+      // 실현손익률 = 실현손익 / 투자원금(달러원금)
+      const realizedReturnPct = usdCap > 0 ? (realizedPnL / usdCap) * 100 : 0;
 
       return {
         totalQty,
@@ -1415,6 +1430,22 @@
       };
     }
 
+    // 분할수(20 / 40) 선택 시 일일 목표 수량 자동 산출
+    function computeAutoTargetQty(tickerObj, splitsValue) {
+      const cfg = tickerObj.config;
+      const splits = Math.max(1, Number(splitsValue) || Number(cfg.splits) || 40);
+      const p = computePortfolio(tickerObj);
+      const refPrice = p.avgPrice > 0
+        ? p.avgPrice
+        : (Number(cfg.currentPrice) > 0 ? Number(cfg.currentPrice) : (Number(cfg.prevClose) || 0));
+      const usdCap = Number(cfg.usdCapital) || 0;
+      if (usdCap <= 0 || refPrice <= 0) {
+        return Math.max(1, Number(cfg.targetQty) || 4);
+      }
+      const unitBudget = usdCap / splits;
+      return Math.max(1, Math.round(unitBudget / refPrice));
+    }
+
     function calculateOrdersData(tickerObj, p) {
       const cfg = tickerObj.config;
       const splits = Math.max(10, Number(cfg.splits) || 40);
@@ -1426,7 +1457,6 @@
       const v1Round = v1UnitBudget > 0 ? (p.cumulativeBuyAmount / v1UnitBudget) : 0;
       const v1HalfQty = Math.floor(targetQty / 2);
       const v1BigQty = targetQty - v1HalfQty;
-      const v1AmtHalfQty = baseAvg > 0 ? Math.floor((v1UnitBudget * 0.5) / baseAvg) : 0;
 
       // 기본 Ver 1.0 매도가 (지정가 +10% / +12%)
       const stdSell10 = Number((baseAvg * 1.10).toFixed(2));
@@ -1460,10 +1490,6 @@
       const v4AvgBuy = capBuyPrice(baseAvg, v4MinSell);
       const v4StarBuy = capBuyPrice(rawStarBuy, v4MinSell);
 
-      const amtHalfQty = v4AvgBuy.price > 0 ? Math.floor((v4UnitBudget * 0.5) / v4AvgBuy.price) : 0;
-      const amtStarHalfQty = v4StarBuy.price > 0 ? Math.floor((v4UnitBudget * 0.5) / v4StarBuy.price) : 0;
-      const amtStarFullQty = v4StarBuy.price > 0 ? Math.floor(v4UnitBudget / v4StarBuy.price) : 0;
-
       const revSellQty = Math.max(1, Math.floor(p.totalQty / 20));
       const revBuyBudget = p.cash / 4;
       const revBuyQty = v4StarBuy.price > 0 ? Math.floor(revBuyBudget / v4StarBuy.price) : 0;
@@ -1480,7 +1506,6 @@
           round: v1Round,
           halfQty: v1HalfQty,
           bigQty: v1BigQty,
-          amtHalfQty: v1AmtHalfQty,
           avgBuy: v1AvgBuy,
           bigBuy: v1BigBuy,
           stdSell10,
@@ -1498,9 +1523,6 @@
           sell20: sell20Price,
           quarterQty,
           restQty,
-          amtHalfQty,
-          amtStarHalfQty,
-          amtStarFullQty,
           revSellQty,
           revBuyQty
         }
@@ -1564,7 +1586,6 @@
       let sumEvalPnl = 0;
       let sumCash = 0;
       let sumRealized = 0;
-      let sumSoldCost = 0;
 
       const rowsHtml = state.tickers.map(t => {
         const cfg = t.config;
@@ -1580,13 +1601,12 @@
         sumEvalPnl += p.evalPnL;
         sumCash += p.cash;
         sumRealized += p.realizedPnL;
-        sumSoldCost += p.totalSoldCost;
 
-        const pnlColor = p.evalPnL > 0 ? 'text-emerald-600' : p.evalPnL < 0 ? 'text-rose-600' : 'text-slate-600';
+        const pnlColor = getProfitColorClass(p.evalPnL);
         const pnlSign = p.evalPnL > 0 ? '+' : '';
-        const capRetColor = p.capitalReturnPct > 0 ? 'text-emerald-600' : p.capitalReturnPct < 0 ? 'text-rose-600' : 'text-slate-600';
+        const capRetColor = getProfitColorClass(p.capitalReturnPct);
         const capRetSign = p.capitalReturnPct > 0 ? '+' : '';
-        const realColor = p.realizedPnL > 0 ? 'text-emerald-600' : p.realizedPnL < 0 ? 'text-rose-600' : 'text-slate-600';
+        const realColor = getProfitColorClass(p.realizedPnL);
         const realSign = p.realizedPnL > 0 ? '+' : '';
         const realRetSign = p.realizedReturnPct > 0 ? '+' : '';
 
@@ -1632,12 +1652,12 @@
 
       const ovEvalEl = document.getElementById('ovKpiEval');
       ovEvalEl.textContent = `${fmtUsd(sumEval)} (${evalPctSign}${totalEvalPct.toFixed(2)}%)`;
-      ovEvalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${sumEvalPnl > 0 ? 'text-emerald-600' : sumEvalPnl < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+      ovEvalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumEvalPnl)}`;
       document.getElementById('ovKpiEvalSub').textContent = `약 ${fmtKrw(sumEval * globalRate)}`;
 
       const ovEvalPnlEl = document.getElementById('ovKpiEvalPnl');
       ovEvalPnlEl.textContent = `${evalSign}${fmtUsd(sumEvalPnl)}`;
-      ovEvalPnlEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${sumEvalPnl > 0 ? 'text-emerald-600' : sumEvalPnl < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+      ovEvalPnlEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumEvalPnl)}`;
       document.getElementById('ovKpiEvalPnlSub').textContent = `약 ${fmtKrw(sumEvalPnl * globalRate)}`;
 
       document.getElementById('ovKpiCash').textContent = fmtUsd(sumCash);
@@ -1649,16 +1669,17 @@
       const sumTotalPnlSign = sumTotalPnL > 0 ? '+' : '';
       const ovCapRetEl = document.getElementById('ovKpiCapReturn');
       ovCapRetEl.textContent = `${sumCapSign}${sumCapReturnPct.toFixed(2)}%`;
-      ovCapRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${sumTotalPnL > 0 ? 'text-emerald-600' : sumTotalPnL < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+      ovCapRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumTotalPnL)}`;
       document.getElementById('ovKpiCapReturnSub').textContent = `총손익 ${sumTotalPnlSign}${fmtUsd(sumTotalPnL)} / ${fmtUsd(sumUsdCap)}`;
 
-      const sumRealizedPct = sumSoldCost > 0 ? (sumRealized / sumSoldCost) * 100 : 0;
+      // 실현손익률 = 총 실현손익 / 총 배정 투자원금
+      const sumRealizedPct = sumUsdCap > 0 ? (sumRealized / sumUsdCap) * 100 : 0;
       const realSign = sumRealized > 0 ? '+' : '';
       const realPctSign = sumRealizedPct > 0 ? '+' : '';
       const ovRealEl = document.getElementById('ovKpiRealized');
       ovRealEl.textContent = `${realSign}${fmtUsd(sumRealized)} (${realPctSign}${sumRealizedPct.toFixed(2)}%)`;
-      ovRealEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${sumRealized > 0 ? 'text-emerald-600' : sumRealized < 0 ? 'text-rose-600' : 'text-slate-800'}`;
-      document.getElementById('ovKpiRealizedSub').textContent = `매도원금 ${fmtUsd(sumSoldCost)} · 약 ${fmtKrw(sumRealized * globalRate)}`;
+      ovRealEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumRealized)}`;
+      document.getElementById('ovKpiRealizedSub').textContent = `투자원금 ${fmtUsd(sumUsdCap)} · 약 ${fmtKrw(sumRealized * globalRate)}`;
 
       document.getElementById('ovTickerCountBadge').textContent = `${state.tickers.length}종목`;
       document.getElementById('overviewTableBody').innerHTML = rowsHtml || `<tr><td colspan="11" class="py-8 text-center text-slate-400">등록된 종목이 없습니다. 우측 상단 [+ 종목 추가] 버튼을 눌러 시작해 주세요.</td></tr>`;
@@ -1695,21 +1716,19 @@
       document.getElementById('cfgKrw').value = Math.round(Number(cfg.krwCapital) || 0).toLocaleString('ko-KR');
       document.getElementById('cfgRate').value = formatDecimalNumber(cfg.exchangeRate, 2);
       document.getElementById('cfgUsd').value = Number(cfg.usdCapital).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById('cfgSplits').value = cfg.splits;
+      document.getElementById('cfgSplitDailySummary').value = `${cfg.splits} / ${cfg.targetQty}주`;
       document.getElementById('prevCloseInput').value = (Number(cfg.prevClose) || 0).toFixed(2);
       document.getElementById('currentPriceInput').value = Number(cfg.currentPrice).toFixed(2);
 
-      const fixedBtn = document.getElementById('modeFixedBtn');
-      const amountBtn = document.getElementById('modeAmountBtn');
-      const stepper = document.getElementById('fixedQtyStepper');
-      if (cfg.orderMode === 'fixed') {
-        fixedBtn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
-        amountBtn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
-        stepper.classList.remove('opacity-50');
+      // 분할수 20 / 40 선택 버튼 활성화 상태 갱신
+      const split20Btn = document.getElementById('split20Btn');
+      const split40Btn = document.getElementById('split40Btn');
+      if (Number(cfg.splits) === 20) {
+        split20Btn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
+        split40Btn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
       } else {
-        amountBtn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
-        fixedBtn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
-        stepper.classList.add('opacity-50');
+        split40Btn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
+        split20Btn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
       }
       document.getElementById('targetQtyDisplay').textContent = cfg.targetQty + '주';
 
@@ -1723,7 +1742,7 @@
       const signPct = p.evalPct > 0 ? '+' : '';
       const signUsd = p.evalPnL > 0 ? '+' : '';
       evalEl.textContent = `${fmtUsd(p.curPrice)} (${signPct}${p.evalPct.toFixed(2)}%)`;
-      evalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${p.evalPnL > 0 ? 'text-emerald-600' : p.evalPnL < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+      evalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.evalPnL)}`;
       document.getElementById('kpiEvalSub').textContent = `손익 ${signUsd}${fmtUsd(p.evalPnL)} · 평가 ${fmtUsd(p.evalValue)}`;
 
       const estUnitCost = p.avgPrice > 0 ? p.avgPrice * cfg.targetQty : (cfg.usdCapital / cfg.splits);
@@ -1735,15 +1754,16 @@
       const capRetSign = p.capitalReturnPct > 0 ? '+' : '';
       const totPnlSign = p.totalCombinedPnL > 0 ? '+' : '';
       capRetEl.textContent = `${capRetSign}${p.capitalReturnPct.toFixed(2)}%`;
-      capRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${p.totalCombinedPnL > 0 ? 'text-emerald-600' : p.totalCombinedPnL < 0 ? 'text-rose-600' : 'text-slate-800'}`;
+      capRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.totalCombinedPnL)}`;
       document.getElementById('kpiCapReturnSub').textContent = `총손익 ${totPnlSign}${fmtUsd(p.totalCombinedPnL)} / ${fmtUsd(cfg.usdCapital)}`;
 
+      // 실현손익률 = 실현손익 / 투자원금(달러원금)
       const realEl = document.getElementById('kpiRealized');
       const rSign = p.realizedPnL > 0 ? '+' : '';
       const rPctSign = p.realizedReturnPct > 0 ? '+' : '';
       realEl.textContent = `${rSign}${fmtUsd(p.realizedPnL)} (${rPctSign}${p.realizedReturnPct.toFixed(2)}%)`;
-      realEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${p.realizedPnL > 0 ? 'text-emerald-600' : p.realizedPnL < 0 ? 'text-rose-600' : 'text-slate-800'}`;
-      document.getElementById('kpiRealizedSub').textContent = `매도원금 ${fmtUsd(p.totalSoldCost)}`;
+      realEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.realizedPnL)}`;
+      document.getElementById('kpiRealizedSub').textContent = `투자원금 ${fmtUsd(cfg.usdCapital)}`;
 
       renderOrderCards(tickerObj, p);
       renderCycleFilterOptions(p.cycles);
@@ -1782,7 +1802,6 @@
     }
 
     function renderOrderCards(tickerObj, p) {
-      const cfg = tickerObj.config;
       const calc = calculateOrdersData(tickerObj, p);
       const v1 = calc.v1;
       const v4 = calc.v4;
@@ -1841,11 +1860,11 @@
         const qSell = Math.max(1, Math.floor(p.totalQty / 4));
         v1Html = `
           <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex-1 flex items-center">
-            40회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 손절 후 예수금을 확보합니다.
+            ${calc.splits}회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 손절 후 예수금을 확보합니다.
           </div>
         `;
       } else {
-        const buyRows = cfg.orderMode === 'fixed' ? `
+        const buyRows = `
           <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
             <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v1.avgBuy.capped)}</span>
             <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.avgBuy.price)} × ${v1.halfQty}주</span>
@@ -1853,15 +1872,6 @@
           <div class="flex items-center justify-between gap-2 py-1.5">
             <span class="text-slate-600">② 큰수 LOC 매수 (+15%)${renderCapBadge(v1.bigBuy.capped)}</span>
             <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.bigBuy.price)} × ${v1.bigQty}주</span>
-          </div>
-        ` : `
-          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-            <span class="text-slate-600">① 평단 LOC 매수 (${fmtUsd(v1.unitBudget * 0.5)})${renderCapBadge(v1.avgBuy.capped)}</span>
-            <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.avgBuy.price)} × ${v1.amtHalfQty}주</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 py-1.5">
-            <span class="text-slate-600">② 큰수 LOC 매수 (${fmtUsd(v1.unitBudget * 0.5)})${renderCapBadge(v1.bigBuy.capped)}</span>
-            <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.bigBuy.price)} × ${v1.amtHalfQty}주</span>
           </div>
         `;
 
@@ -1914,9 +1924,10 @@
       }
       document.getElementById('v1Body').innerHTML = v1Html;
 
-      let phaseLabel = '전반전 (T < 20)';
-      if (p.tValue > calc.splits - 1) phaseLabel = '리버스 모드 (T > 39)';
-      else if (p.tValue >= calc.splits / 2) phaseLabel = '후반전 (20 ≤ T ≤ 39)';
+      const halfSplits = calc.splits / 2;
+      let phaseLabel = `전반전 (T < ${halfSplits})`;
+      if (p.tValue > calc.splits - 1) phaseLabel = `리버스 모드 (T > ${calc.splits - 1})`;
+      else if (p.tValue >= halfSplits) phaseLabel = `후반전 (${halfSplits} ≤ T ≤ ${calc.splits - 1})`;
 
       const starSign = v4.starPct >= 0 ? '+' : '';
       document.getElementById('v4Subtitle').textContent = `${phaseLabel} · 별% ${starSign}${v4.starPct.toFixed(2)}% · 별지점 ${fmtUsd(v4.starPrice)}`;
@@ -1934,41 +1945,27 @@
           </div>
         `;
       } else {
-        const isFirstHalf = p.tValue < (calc.splits / 2);
+        const isFirstHalf = p.tValue < halfSplits;
         const halfQty = Math.floor(calc.targetQty / 2);
         const otherHalfQty = calc.targetQty - halfQty;
 
         let buySection = '';
         if (isFirstHalf) {
-          if (cfg.orderMode === 'fixed') {
-            buySection = `
-              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-                <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v4.avgBuy.capped)}</span>
-                <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.avgBuy.price)} × ${halfQty}주</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1.5">
-                <span class="text-slate-600">② 별지점-$0.01 LOC 매수 (50%)${renderCapBadge(v4.starBuy.capped)}</span>
-                <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${otherHalfQty}주</span>
-              </div>
-            `;
-          } else {
-            buySection = `
-              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-                <span class="text-slate-600">① 평단 LOC 매수 (${fmtUsd(v4.unitBudget * 0.5)})${renderCapBadge(v4.avgBuy.capped)}</span>
-                <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.avgBuy.price)} × ${v4.amtHalfQty}주</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1.5">
-                <span class="text-slate-600">② 별지점-$0.01 LOC 매수 (${fmtUsd(v4.unitBudget * 0.5)})${renderCapBadge(v4.starBuy.capped)}</span>
-                <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${v4.amtStarHalfQty}주</span>
-              </div>
-            `;
-          }
+          buySection = `
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
+              <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v4.avgBuy.capped)}</span>
+              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.avgBuy.price)} × ${halfQty}주</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1.5">
+              <span class="text-slate-600">② 별지점-$0.01 LOC 매수 (50%)${renderCapBadge(v4.starBuy.capped)}</span>
+              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${otherHalfQty}주</span>
+            </div>
+          `;
         } else {
-          const fullQty = cfg.orderMode === 'fixed' ? calc.targetQty : v4.amtStarFullQty;
           buySection = `
             <div class="flex items-center justify-between gap-2 py-1.5">
               <span class="text-slate-600">후반전 100% 별지점-$0.01 LOC${renderCapBadge(v4.starBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${fullQty}주</span>
+              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${calc.targetQty}주</span>
             </div>
           `;
         }
@@ -2016,7 +2013,7 @@
         const isSell = r.type === 'SELL_PART' || r.type === 'SELL_ALL';
         const rVal = isSell ? (Number(r.rowPnL) || 0) : 0;
         const rSign = rVal > 0 ? '+' : '';
-        const rColor = !isSell ? 'text-slate-400' : rVal > 0 ? 'text-emerald-600' : rVal < 0 ? 'text-rose-600' : 'text-slate-500';
+        const rColor = !isSell ? 'text-slate-400' : getProfitColorClass(rVal);
         const rDisplay = isSell ? `${rSign}${fmtUsd(rVal)}` : '-';
 
         const rowNo = selectedCycleFilter === 'ALL' ? r.index : r.cycleIndex;
@@ -2088,11 +2085,12 @@
         const rate = Number(t.config.exchangeRate) || state.globalExchangeRate || 1336;
         t.config.krwCapital = krw;
         t.config.usdCapital = rate > 0 ? Number((krw / rate).toFixed(2)) : 0;
+        t.config.targetQty = computeAutoTargetQty(t, t.config.splits);
       });
 
       saveState();
       renderAll();
-      showToast(`총 투자원금 ${fmtKrw(totalKrw)} 기준으로 전 종목 운영금이 재계산되었습니다.`);
+      showToast(`총 투자원금 ${fmtKrw(totalKrw)} 기준으로 전 종목 운영금 및 일일목표가 재계산되었습니다.`);
     }
 
     function updateGlobalExchangeRate() {
@@ -2103,6 +2101,7 @@
       state.tickers.forEach(t => {
         t.config.exchangeRate = rate;
         t.config.usdCapital = rate > 0 ? Number((t.config.krwCapital / rate).toFixed(2)) : 0;
+        t.config.targetQty = computeAutoTargetQty(t, t.config.splits);
       });
 
       saveState();
@@ -2120,6 +2119,7 @@
       tickerObj.config.allocPct = pct;
       tickerObj.config.krwCapital = krw;
       tickerObj.config.usdCapital = rate > 0 ? Number((krw / rate).toFixed(2)) : 0;
+      tickerObj.config.targetQty = computeAutoTargetQty(tickerObj, tickerObj.config.splits);
 
       saveState();
       renderAll();
@@ -2138,7 +2138,6 @@
       let rate = parseFloat(rawRate) || 1336;
       let usd = parseFloat(rawUsd) || 0;
       let krw = Math.round((Number(state.totalPortfolioKrw) || 0) * (allocPct / 100));
-      const splits = Math.max(10, parseInt(document.getElementById('cfgSplits').value, 10) || 40);
 
       if (changedField === 'allocPct' || changedField === 'rate') {
         usd = rate > 0 ? Number((krw / rate).toFixed(2)) : 0;
@@ -2156,7 +2155,7 @@
       cfg.krwCapital = krw;
       cfg.exchangeRate = rate;
       cfg.usdCapital = usd;
-      cfg.splits = splits;
+      cfg.targetQty = computeAutoTargetQty(tickerObj, cfg.splits);
       saveState();
       renderAll();
 
@@ -2165,12 +2164,17 @@
       }
     }
 
-    function setOrderMode(mode) {
+    function selectSplitPreset(splitCount) {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
-      tickerObj.config.orderMode = mode;
+      const splits = splitCount === 20 ? 20 : 40;
+      tickerObj.config.splits = splits;
+      tickerObj.config.orderMode = 'fixed';
+      const autoQty = computeAutoTargetQty(tickerObj, splits);
+      tickerObj.config.targetQty = autoQty;
       saveState();
       renderAll();
+      showToast(`${splits}분할 선택 · 일일목표 ${autoQty}주로 자동 계산되었습니다.`);
     }
 
     function handleV1ModClick(event) {
@@ -2274,6 +2278,7 @@
       }
 
       tickerObj.config.currentPrice = Number(num.toFixed(2));
+      tickerObj.config.targetQty = computeAutoTargetQty(tickerObj, tickerObj.config.splits);
       saveState();
       renderAll();
       showToast(`${tickerObj.config.ticker} 현재가 ${fmtUsd(tickerObj.config.currentPrice)} 반영 완료`);
@@ -2317,7 +2322,7 @@
         return;
       }
       const allocPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('newTickerAllocPct').value) || 0));
-      const splits = Math.max(10, parseInt(document.getElementById('newTickerSplits').value, 10) || 40);
+      const splits = parseInt(document.getElementById('newTickerSplits').value, 10) === 20 ? 20 : 40;
       const targetQty = Math.max(1, parseInt(document.getElementById('newTickerTargetQty').value, 10) || 4);
 
       const newItem = createTickerItem(symbol, allocPct, state.totalPortfolioKrw, state.globalExchangeRate, splits, targetQty);
@@ -2415,8 +2420,7 @@
         memo
       });
 
-      tickerObj.config.currentPrice = price;
-
+      // 체결단가가 실시간 현재가를 덮어쓰지 않고 유지함
       saveState();
       renderAll();
 
@@ -2456,38 +2460,34 @@
 
       if (ver === 'v1') {
         const v1 = calc.v1;
-        const avgQ = cfg.orderMode === 'fixed' ? v1.halfQty : v1.amtHalfQty;
-        const bigQ = cfg.orderMode === 'fixed' ? v1.bigQty : v1.amtHalfQty;
         if (v1.variant === 'modified') {
-          text = `[${cfg.ticker} 변형 Ver 1.0 주문표 | 최근종가 $${calc.prevClose.toFixed(2)} × 1.25 조기익절 LOC]\n` +
-                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${avgQ}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${bigQ}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+          text = `[${cfg.ticker} 변형 Ver 1.0 주문표 | ${calc.splits}분할 | 최근종가 $${calc.prevClose.toFixed(2)} × 1.25 조기익절 LOC]\n` +
+                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${v1.halfQty}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${v1.bigQty}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
                  `- 조기 LOC 익절(+${v1.modSell12Pct.toFixed(2)}%): $${v1.modSell12.toFixed(2)} × ${p.totalQty}주`;
         } else {
-          text = `[${cfg.ticker} 라오어 Ver 1.0 주문표]\n` +
-                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${avgQ}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${bigQ}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+          text = `[${cfg.ticker} 라오어 Ver 1.0 주문표 | ${calc.splits}분할]\n` +
+                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${v1.halfQty}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${v1.bigQty}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
                  `- 전량 지정가 매도(+10%): $${v1.stdSell10.toFixed(2)} × ${p.totalQty}주\n` +
                  `- 전량 지정가 매도(+12%): $${v1.stdSell12.toFixed(2)} × ${p.totalQty}주`;
         }
       } else {
         const v4 = calc.v4;
-        const isFirstHalf = p.tValue < (calc.splits / 2);
+        const halfSplits = calc.splits / 2;
+        const isFirstHalf = p.tValue < halfSplits;
         const halfQty = Math.floor(calc.targetQty / 2);
         const otherQty = calc.targetQty - halfQty;
 
         if (isFirstHalf) {
-          const q1 = cfg.orderMode === 'fixed' ? halfQty : v4.amtHalfQty;
-          const q2 = cfg.orderMode === 'fixed' ? otherQty : v4.amtStarHalfQty;
-          text = `[${cfg.ticker} 라오어 4.0 주문표 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
-                 `- 평단 LOC 매수: $${v4.avgBuy.price.toFixed(2)} × ${q1}주${v4.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${q2}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+          text = `[${cfg.ticker} 라오어 4.0 주문표 | ${calc.splits}분할 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
+                 `- 평단 LOC 매수: $${v4.avgBuy.price.toFixed(2)} × ${halfQty}주${v4.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+                 `- 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${otherQty}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
                  `- 쿼터 별지점 LOC 매도(1/4): $${v4.starPrice.toFixed(2)} × ${v4.quarterQty}주\n` +
                  `- 지정가 익절 매도(+20%, 3/4): $${v4.sell20.toFixed(2)} × ${v4.restQty}주`;
         } else {
-          const fullQ = cfg.orderMode === 'fixed' ? calc.targetQty : v4.amtStarFullQty;
-          text = `[${cfg.ticker} 라오어 4.0 주문표 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
-                 `- 후반전 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${fullQ}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+          text = `[${cfg.ticker} 라오어 4.0 주문표 | ${calc.splits}분할 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
+                 `- 후반전 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${calc.targetQty}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
                  `- 쿼터 별지점 LOC 매도(1/4): $${v4.starPrice.toFixed(2)} × ${v4.quarterQty}주\n` +
                  `- 지정가 익절 매도(+20%, 3/4): $${v4.sell20.toFixed(2)} × ${v4.restQty}주`;
         }
@@ -2583,11 +2583,11 @@
         if (prov === 'finnhub') {
           keyInput.placeholder = 'Finnhub API Key 입력 (예: cxxxxxxxxxxxxx)';
           helpLink.href = 'https://finnhub.io/register';
-          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 실시간 현재가와 가장 최근 정규장 종가 조회를 지원합니다.';
+          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 정규장·프리마켓·시간외 실시간 현재가와 가장 최근 정규장 종가 조회를 지원합니다.';
         } else {
           keyInput.placeholder = 'Twelve Data API Key 입력';
           helpLink.href = 'https://twelvedata.com/pricing';
-          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 실시간 시세와 가장 최근 정규장 종가, USD/KRW 환율을 지원합니다.';
+          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·주간거래(시간외) 실시간 시세와 최근 종가, USD/KRW 환율을 지원합니다.';
         }
         if (shouldFocus) keyInput.focus();
       }
@@ -2619,6 +2619,7 @@
       }
     }
 
+    // 정규장 + 프리마켓 + 애프터/주간거래 실시간 현재가 조회
     async function queryTickerQuote(provider, key, ticker) {
       if (provider === 'finnhub') {
         const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(ticker)}&token=${encodeURIComponent(key)}`);
@@ -2630,27 +2631,43 @@
             ? ((typeof data.pc === 'number' && data.pc > 0) ? data.pc : data.c)
             : data.c;
           return {
-            price: data.c,
-            prevClose: latestClose
+            price: Number(data.c.toFixed(2)),
+            prevClose: Number(latestClose.toFixed(2))
           };
         }
         throw new Error('유효한 시세 데이터가 없습니다. API Key 또는 티커를 확인하세요.');
       } else if (provider === 'twelvedata') {
-        const res = await fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(key)}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        // prepost=true 옵션을 포함하여 프리마켓, 애프터마켓 및 야간/주간거래 체결가까지 실시간 조회
+        const [quoteRes, priceRes] = await Promise.all([
+          fetch(`https://api.twelvedata.com/quote?symbol=${encodeURIComponent(ticker)}&prepost=true&apikey=${encodeURIComponent(key)}`),
+          fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(ticker)}&prepost=true&apikey=${encodeURIComponent(key)}`).catch(() => null)
+        ]);
+
+        if (!quoteRes.ok) throw new Error(`HTTP ${quoteRes.status}`);
+        const data = await quoteRes.json();
         const closeVal = data && data.close ? parseFloat(data.close) : NaN;
         const prevVal = data && data.previous_close ? parseFloat(data.previous_close) : NaN;
-        if (!isNaN(closeVal) && closeVal > 0) {
+
+        let extendedPrice = NaN;
+        if (priceRes && priceRes.ok) {
+          const priceData = await priceRes.json();
+          if (priceData && priceData.price) {
+            extendedPrice = parseFloat(priceData.price);
+          }
+        }
+
+        const livePrice = (!isNaN(extendedPrice) && extendedPrice > 0) ? extendedPrice : closeVal;
+
+        if (!isNaN(livePrice) && livePrice > 0) {
           const marketOpen = typeof data.is_market_open === 'boolean'
             ? data.is_market_open
             : isUsRegularMarketOpenNow();
           const latestClose = marketOpen
             ? ((!isNaN(prevVal) && prevVal > 0) ? prevVal : closeVal)
-            : closeVal;
+            : ((!isNaN(closeVal) && closeVal > 0) ? closeVal : livePrice);
           return {
-            price: closeVal,
-            prevClose: latestClose
+            price: Number(livePrice.toFixed(2)),
+            prevClose: Number(latestClose.toFixed(2))
           };
         }
         throw new Error(data.message || '시세 조회 실패');
@@ -2784,7 +2801,7 @@
       await fetchLiveExchangeRate(false);
       saveState();
       renderAll();
-      if (notify) showToast('전 종목 실시간 시세, 최근 종가 및 환율이 업데이트되었습니다.');
+      if (notify) showToast('전 종목 실시간 시세(프리마켓·주간거래 포함), 최근 종가 및 환율이 업데이트되었습니다.');
     }
 
     // 전역 window 바인딩 (HTML 인라인 onclick 이벤트용)
@@ -2796,7 +2813,7 @@
       updateGlobalExchangeRate,
       applyAllocationToTicker,
       updateBasicConfig,
-      setOrderMode,
+      selectSplitPreset,
       handleV1ModClick,
       toggleV1ModTooltip,
       hideV1ModTooltip,
