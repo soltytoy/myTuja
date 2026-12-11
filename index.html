@@ -721,6 +721,11 @@
             신규 회원가입
           </button>
         </div>
+        <div class="text-right pt-1">
+          <button type="button" onclick="resetPassword()" class="text-[11px] text-slate-500 hover:text-blue-600 underline cursor-pointer">
+            비밀번호를 잊으셨나요? (재설정 메일 받기)
+          </button>
+        </div>
       </div>
 
       <!-- 로그인 완료 상태 뷰 -->
@@ -879,6 +884,7 @@
       signInWithPopup,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
@@ -1193,6 +1199,21 @@
         showToast('회원가입 및 클라우드 연결이 완료되었습니다.');
       } catch (e) {
         showAuthError('회원가입 실패: ' + e.message);
+      }
+    }
+
+    async function resetPassword() {
+      if (!fbAuth) return;
+      const email = document.getElementById('authEmailInput').value.trim();
+      if (!email) {
+        showAuthError('비밀번호를 재설정할 이메일 주소를 입력해 주세요.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(fbAuth, email);
+        showToast('비밀번호 재설정 메일이 발송되었습니다. 메일함을 확인해 주세요.');
+      } catch (e) {
+        showAuthError('메일 발송 실패: ' + e.message);
       }
     }
 
@@ -2847,6 +2868,7 @@
       signInWithGoogle,
       signInWithEmail,
       registerWithEmail,
+      resetPassword,
       signOutUser,
       forceSyncNow,
       formatKrwInput,
