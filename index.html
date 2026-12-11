@@ -876,7 +876,8 @@
       getAuth,
       onAuthStateChanged,
       GoogleAuthProvider,
-      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       signOut
@@ -1120,6 +1121,18 @@
             setCloudStatus('local', '로컬 모드');
           }
         });
+
+        getRedirectResult(fbAuth)
+          .then((result) => {
+            if (result && result.user) {
+              closeAuthModal();
+              showToast('Google 계정으로 로그인되었습니다.');
+            }
+          })
+          .catch((e) => {
+            openAuthModal();
+            showAuthError('Google 로그인 실패: ' + e.message);
+          });
       } catch (e) {
         console.error('Firebase 초기화 실패:', e);
         setCloudStatus('error', 'Firebase 설정 오류');
@@ -1154,9 +1167,7 @@
       if (!fbAuth) return;
       try {
         const provider = new GoogleAuthProvider();
-        await signInWithPopup(fbAuth, provider);
-        closeAuthModal();
-        showToast('Google 계정으로 로그인되었습니다.');
+        await signInWithRedirect(fbAuth, provider);
       } catch (e) {
         showAuthError('Google 로그인 실패: ' + e.message);
       }
