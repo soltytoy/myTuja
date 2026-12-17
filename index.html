@@ -1852,6 +1852,18 @@
       const practicalLeft = clampPct(((strat.practicalBoxLow - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const practicalWidth = clampPct(((strat.practicalBoxHigh - strat.practicalBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const markerLeft = clampPct(d.outerPos);
+      const avgPos = (p.avgPrice > 0 && strat.outerBoxHigh > strat.outerBoxLow)
+        ? ((p.avgPrice - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100 : null;
+      const avgMarkerLeft = clampPct(avgPos);
+      const divergencePct = (p.avgPrice > 0 && calc.currentPrice > 0)
+        ? ((calc.currentPrice - p.avgPrice) / p.avgPrice) * 100 : null;
+      const divergenceText = divergencePct === null ? '-'
+        : `${divergencePct > 0 ? '+' : ''}${divergencePct.toFixed(2)}%`;
+      const divergenceCls = divergencePct === null ? 'bg-slate-100 text-slate-500 border-slate-200'
+        : divergencePct < 0 ? 'bg-blue-50 text-blue-700 border-blue-200'
+        : divergencePct > 0 ? 'bg-rose-50 text-rose-700 border-rose-200'
+        : 'bg-slate-100 text-slate-600 border-slate-200';
+      const tickLeft = v => clampPct(((v - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
       const zoneLabel = d.practicalPos === null ? '현재가 없음'
         : d.practicalPos < 0 ? '실전 박스 하단 이탈'
@@ -1892,16 +1904,31 @@
 
       document.getElementById('doublingBody').innerHTML = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <div class="flex items-center justify-between gap-2 text-xs mb-2">
+          <div class="flex items-center justify-between gap-2 text-xs mb-1">
             <span class="font-bold text-slate-700">${zoneLabel}</span>
-            <span class="text-slate-500 no-wrap">실전 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong> · 외곽 위치 ${posText(d.outerPos)}</span>
+            <span class="flex items-center gap-1.5 no-wrap">
+              <span class="text-slate-500">실전 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong></span>
+              <span class="px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold tabular-nums ${divergenceCls}" title="현재가와 평단의 괴리율">괴리율 ${divergenceText}</span>
+            </span>
           </div>
-          <div class="relative h-3 rounded-full bg-slate-200" aria-hidden="true">
-            <div class="absolute top-0 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
-            <div class="absolute -top-0.5 w-1 h-4 rounded bg-slate-900" style="left:calc(${markerLeft}% - 2px);"></div>
+          <div class="relative h-11" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 괴리율 ${divergenceText}">
+            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-200"></div>
+            <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
+            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-0 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shadow-sm border border-amber-600 cursor-default no-wrap" style="left:${Math.min(94, Math.max(6, avgMarkerLeft))}%;">평단</button>
+            <div class="absolute top-[18px] w-0.5 h-[10px] bg-amber-500" style="left:calc(${avgMarkerLeft}% - 1px);"></div>` : ''}
+            ${calc.currentPrice > 0 ? `<div class="absolute bottom-[18px] w-0.5 h-[10px] bg-blue-700" style="left:calc(${markerLeft}% - 1px);"></div>
+            <button type="button" title="현재가 ${fmtUsd(calc.currentPrice)} · 괴리율 ${divergenceText}" class="absolute bottom-0 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-blue-700 text-white text-[10px] font-extrabold leading-none shadow-sm border border-blue-800 cursor-default no-wrap" style="left:${Math.min(94, Math.max(6, markerLeft))}%;">현재</button>` : ''}
           </div>
-          <div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
-            <span>외곽 ${strat.outerBoxLow}</span><span>실전 ${strat.practicalBoxLow}~${strat.practicalBoxHigh}</span><span>외곽 ${strat.outerBoxHigh}</span>
+          <div class="relative h-8 text-[10px] text-slate-500 tabular-nums">
+            <span class="absolute left-0 text-left leading-tight">외곽 하단<br><strong class="text-slate-700">$${strat.outerBoxLow}</strong></span>
+            <span class="absolute -translate-x-1/2 text-center leading-tight" style="left:${tickLeft(strat.practicalBoxLow)}%;">실전 하단<br><strong class="text-blue-700">$${strat.practicalBoxLow}</strong></span>
+            <span class="absolute -translate-x-1/2 text-center leading-tight" style="left:${tickLeft(strat.practicalBoxHigh)}%;">실전 상단<br><strong class="text-blue-700">$${strat.practicalBoxHigh}</strong></span>
+            <span class="absolute right-0 text-right leading-tight">외곽 상단<br><strong class="text-slate-700">$${strat.outerBoxHigh}</strong></span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold tabular-nums">
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span>평단 ${p.avgPrice > 0 ? fmtUsd(p.avgPrice) : '-'}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800"><span class="w-2 h-2 rounded-full bg-blue-700"></span>현재가 ${calc.currentPrice > 0 ? fmtUsd(calc.currentPrice) : '-'}</span>
+            <span class="inline-flex items-center px-2 py-1 rounded-lg border ${divergenceCls}">괴리율 ${divergenceText}</span>
           </div>
           ${d.outerBroken ? `<div class="mt-2 text-[11px] font-extrabold text-rose-700">외곽 박스 하단 이탈 마감 · 더블링 잠금 (1.0 매수는 계속)</div>` : ''}
           ${d.outerBreakout ? `<div class="mt-2 text-[11px] font-extrabold text-indigo-700">외곽 박스 상단 돌파 마감 · 박스 재설정 검토</div>` : ''}
