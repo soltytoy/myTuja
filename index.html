@@ -568,6 +568,7 @@
             <select id="txType" class="form-control font-bold" onchange="updateTxPreview()">
               <option value="BUY">매수 (LOC / 지정가)</option>
               <option value="SELL_PART">부분매도 (수동)</option>
+              <option value="NOFILL">미체결 (기록용)</option>
               <option value="SELL_ALL">전량익절 (사이클 종료)</option>
             </select>
           </div>
@@ -1968,6 +1969,7 @@
         let badge = `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold no-wrap">매수</span>`;
         if (r.type === 'SELL_PART') badge = `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-bold no-wrap">부분매도</span>`;
         if (r.type === 'SELL_ALL') badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold no-wrap">전량익절</span>`;
+        if (r.type === 'NOFILL') badge = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-bold no-wrap">미체결</span>`;
 
         const memoText = r.memo && r.memo.trim() ? r.memo.trim() : '-';
         const isSell = r.type === 'SELL_PART' || r.type === 'SELL_ALL';
@@ -2323,8 +2325,8 @@
         showToast('체결단가를 올바르게 입력해 주세요.');
         return;
       }
-      if (isNaN(qty) || qty <= 0) {
-        showToast('체결수량을 1주 이상 입력해 주세요.');
+      if (isNaN(qty) || qty < 0 || (type !== 'NOFILL' && qty <= 0)) {
+        showToast(type === 'NOFILL' ? '수량을 0주 이상 입력해 주세요.' : '체결수량을 1주 이상 입력해 주세요.');
         return;
       }
 
@@ -2412,7 +2414,7 @@
       const tx = tickerObj.transactions.find(t => t.id === txId);
       if (!tx) return;
       editingMemoTxId = txId;
-      document.getElementById('memoTxMeta').textContent = `[${tickerObj.config.ticker}] ${tx.date} | ${tx.type === 'BUY' ? '매수' : '매도'} ${tx.qty}주 @ ${fmtUsd(tx.price)}`;
+      document.getElementById('memoTxMeta').textContent = `[${tickerObj.config.ticker}] ${tx.date} | ${tx.type === 'BUY' ? '매수' : tx.type === 'NOFILL' ? '미체결' : '매도'} ${tx.qty}주 @ ${fmtUsd(tx.price)}`;
       document.getElementById('memoModalTextarea').value = tx.memo || '';
       const modal = document.getElementById('memoModal');
       modal.classList.remove('hidden');
