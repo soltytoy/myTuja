@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>myTuja 무한매수법 1.0 &amp; 4.0 대시보드</title>
+  <title>myTuja 무한매수 단일 원칙 대시보드</title>
   <!-- iPadOS / iOS 홈 화면 앱(PWA) 설정 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -200,8 +200,8 @@
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 font-extrabold text-xl shrink-0">∞</span>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">myTuja 무한매수법 1.0 &amp; 4.0 대시보드</h1>
-          <p class="text-[11px] text-slate-400">실전 매매일지 누적 · 전/후반/리버스 모드 듀얼 주문 계산기</p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">myTuja 무한매수 단일 원칙 대시보드</h1>
+          <p class="text-[11px] text-slate-400">1.0 고정 분할 · 박스권 더블링 · 익절 10%/12% 선택</p>
         </div>
       </div>
 
@@ -369,7 +369,7 @@
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">잔여예수금</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">운영금대비 수익률</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익 / 실현손익률</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">4.0 진행(T)</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">진행 회차</th>
               </tr>
             </thead>
             <tbody id="overviewTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
@@ -454,7 +454,7 @@
           </div>
 
           <div class="form-field min-w-[94px]">
-            <label for="prevCloseInput" class="text-[11px] font-bold text-violet-700 mb-1 no-wrap text-center" title="가장 최근 마감된 정규장 종가 (평단 < 최근 종가 × 1.25 < 평단 × 1.12 구간에서 변형 Ver 1.0 LOC 조기익절 제안)">최근 종가 ($)</label>
+            <label for="prevCloseInput" class="text-[11px] font-bold text-violet-700 mb-1 no-wrap text-center" title="가장 최근 마감된 정규장 종가 (외곽 박스 하단 이탈 여부 판정 기준)">최근 종가 ($)</label>
             <input id="prevCloseInput" type="text" inputmode="decimal" class="form-control font-extrabold text-violet-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onchange="updatePrevClose()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); updatePrevClose(); }" />
           </div>
 
@@ -512,38 +512,22 @@
         </div>
       </section>
 
-      <!-- 3. 라오어 1.0(조건 충족 시 변형 1.0 활성화 / 미충족 시 터치 툴팁 비활성화) vs 4.0 듀얼 다음 날 주문 계산기 -->
+      <!-- 3. 단일 원칙: 1.0 고정 분할 + 박스권 더블링 판정 -->
       <section aria-label="다음 날 주문 계산기" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-visible flex flex-col">
-          <div id="v1CardHeader" class="relative rounded-t-2xl bg-slate-800 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2 transition-colors">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <div class="rounded-t-2xl bg-slate-800 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center flex-wrap gap-1.5 min-h-[24px]">
-                <!-- Ver 1.0 / 변형 Ver 1.0 선택 스위처 (항상 표시 · 조건 미충족 시 터치/클릭 툴팁 제공) -->
-                <div id="v1VariantSwitcher" class="inline-flex rounded-lg bg-slate-950/60 p-0.5 border border-white/15 text-[11px]">
-                  <button type="button" id="v1StdBtn" onclick="setV1Variant('standard')" class="px-2 py-0.5 rounded-md font-extrabold bg-indigo-500 text-white shadow-xs transition no-wrap cursor-pointer">
-                    Ver 1.0
-                  </button>
-                  <button type="button" id="v1ModBtn" onclick="handleV1ModClick(event)" class="px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer">
-                    변형 Ver 1.0
-                  </button>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-500 text-white leading-normal no-wrap">Ver 1.0</span>
+                <h3 class="font-bold text-sm leading-tight">고정 분할 · 지정가 익절</h3>
+                <div class="inline-flex rounded-lg bg-slate-950/60 p-0.5 border border-white/15 text-[11px]" role="group" aria-label="익절률 선택">
+                  <button type="button" id="takeProfit10Btn" onclick="setTakeProfitPct(10)" class="px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer">익절 +10%</button>
+                  <button type="button" id="takeProfit12Btn" onclick="setTakeProfitPct(12)" class="px-2 py-0.5 rounded-md font-extrabold bg-emerald-500 text-white shadow-xs transition no-wrap cursor-pointer">익절 +12%</button>
                 </div>
-
-                <h3 id="v1CardTitle" class="font-bold text-sm leading-tight">고정 분할 · 지정가 익절 (변형 Ver 1.0 제안 불가)</h3>
               </div>
               <p id="v1Subtitle" class="text-[11px] text-slate-300 mt-1 tabular-nums leading-tight">1회기준 $0.00 · 금액진행 0.00회차</p>
             </div>
-            <button type="button" onclick="copyOrders('v1')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">
-              주문표 복사
-            </button>
-
-            <!-- iPad / 스마트폰 터치 & 데스크톱 클릭 지원 변형 Ver 1.0 안내 툴팁 팝오버 -->
-            <div id="v1ModTooltip" role="tooltip" onclick="event.stopPropagation()" class="hidden absolute left-4 top-full mt-2 z-40 w-[calc(100%-2rem)] max-w-sm rounded-xl bg-slate-900 text-white p-3.5 shadow-xl border border-slate-700 text-xs leading-relaxed">
-              <div class="flex items-start justify-between gap-2 mb-1.5">
-                <span class="font-extrabold text-amber-300">변형 Ver 1.0 제안 불가 안내</span>
-                <button type="button" onclick="hideV1ModTooltip()" aria-label="툴팁 닫기" class="text-slate-400 hover:text-white font-bold text-base leading-none px-1 cursor-pointer">&times;</button>
-              </div>
-              <p id="v1ModTooltipBody" class="text-slate-200 tabular-nums"></p>
-            </div>
+            <button type="button" onclick="copyOrders('v1')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">주문표 복사</button>
           </div>
           <div id="v1Body" class="p-4 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
         </div>
@@ -552,16 +536,14 @@
           <div class="rounded-t-2xl bg-blue-900 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2">
             <div>
               <div class="flex items-center flex-wrap gap-2 min-h-[24px]">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-400 text-slate-950 leading-normal no-wrap">Ver 4.0</span>
-                <h3 class="font-bold text-sm leading-tight">동적 1회매수금 · 별지점(☆%) 전략</h3>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-400 text-slate-950 leading-normal no-wrap">더블링</span>
+                <h3 class="font-bold text-sm leading-tight">박스권 더블링 판정</h3>
               </div>
-              <p id="v4Subtitle" class="text-[11px] text-sky-200 mt-1 tabular-nums leading-tight">전반전 (T &lt; 20) · 별% +20.00% · 별지점 $0.00</p>
+              <p id="doublingSubtitle" class="text-[11px] text-sky-200 mt-1 tabular-nums leading-tight">외곽 25~50 · 실전 30~48</p>
             </div>
-            <button type="button" onclick="copyOrders('v4')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">
-              주문표 복사
-            </button>
+            <button type="button" onclick="copyOrders('doubling')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">판정 복사</button>
           </div>
-          <div id="v4Body" class="p-4 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
+          <div id="doublingBody" class="p-4 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
         </div>
       </section>
 
@@ -585,7 +567,7 @@
             <label for="txType" class="text-xs font-bold text-slate-600 mb-1">매매구분</label>
             <select id="txType" class="form-control font-bold" onchange="updateTxPreview()">
               <option value="BUY">매수 (LOC / 지정가)</option>
-              <option value="SELL_PART">부분매도 (쿼터 LOC / 리버스)</option>
+              <option value="SELL_PART">부분매도 (수동)</option>
               <option value="SELL_ALL">전량익절 (사이클 종료)</option>
             </select>
           </div>
@@ -601,27 +583,21 @@
           </div>
 
           <div class="form-field">
-            <label for="txTMode" class="text-xs font-bold text-slate-600 mb-1">4.0 T값 반영 방식</label>
-            <div class="flex gap-1.5">
-              <select id="txTMode" class="form-control font-semibold" onchange="toggleCustomTInput(); updateTxPreview();">
-                <option value="AUTO">자동계산 (목표수량 비율)</option>
-                <option value="CUSTOM">직접입력</option>
-              </select>
-              <input id="txCustomT" type="number" step="0.01" placeholder="+1.0" class="form-control hidden font-extrabold text-blue-600 tabular-nums" style="max-width: 96px;" oninput="updateTxPreview()" />
-            </div>
+            <label class="text-xs font-bold text-slate-600 mb-1">적용 원칙</label>
+            <input type="text" readonly value="1.0 + 더블링" title="변형 1.0과 4.0은 제거되고 단일 원칙만 적용됩니다" class="form-control font-extrabold text-indigo-700 text-center" />
           </div>
 
           <div class="form-field">
-            <label class="text-xs font-bold text-slate-600 mb-1">예상 체결금액 및 T 변동</label>
+            <label class="text-xs font-bold text-slate-600 mb-1">예상 체결금액 · 원금 대비</label>
             <div id="txPreviewBox" class="h-[44px] px-3 rounded-[10px] bg-slate-50 border border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700 tabular-nums">
               <span>$0.00</span>
-              <span class="text-blue-600">T +0.00</span>
+              <span class="text-blue-600">원금 대비 0.0%</span>
             </div>
           </div>
         </div>
 
         <div class="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <input id="txMemo" type="text" placeholder="메모 (예: 전반전 평단 LOC 2주 + 별지점 LOC 2주 전량 체결)" class="form-control flex-1" />
+          <input id="txMemo" type="text" placeholder="메모 (예: 평단 LOC 2주 + 큰수 LOC 2주 전량 체결 / 더블링 체결)" class="form-control flex-1" />
           <button type="button" onclick="addTransaction()" class="h-[44px] px-6 rounded-[10px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition shrink-0 no-wrap cursor-pointer">
             + 체결 내역 반영
           </button>
@@ -661,7 +637,7 @@
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">체결금액</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">누적수량</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">매입평단</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">4.0 T값</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">진행 회차</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">잔여예수금</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap" style="min-width:175px; width:175px;">메모 (클릭 전체보기)</th>
@@ -934,12 +910,29 @@
           usdCapital: usd,
           splits: splits,
           orderMode: 'fixed',
-          v1Variant: 'standard', // 'standard' (Ver 1.0) | 'modified' (변형 Ver 1.0)
+          takeProfitPct: 12,
+          outerBoxLow: 25,
+          outerBoxHigh: 50,
+          practicalBoxLow: 30,
+          practicalBoxHigh: 48,
           targetQty: targetQty,
           prevClose: 0,
           currentPrice: 0
         },
         transactions: []
+      };
+    }
+
+
+    // 단일 원칙 설정 기본값 (기존 저장 데이터에 값이 없으면 기본값 사용)
+    function getStrategyConfig(cfg) {
+      const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+      return {
+        takeProfitPct: Number(cfg.takeProfitPct) === 10 ? 10 : 12,
+        outerBoxLow: num(cfg.outerBoxLow, 25),
+        outerBoxHigh: num(cfg.outerBoxHigh, 50),
+        practicalBoxLow: num(cfg.practicalBoxLow, 30),
+        practicalBoxHigh: num(cfg.practicalBoxHigh, 48)
       };
     }
 
@@ -1312,8 +1305,8 @@
       let cash = Number(cfg.usdCapital) || 0;
       let realizedPnL = 0;
       let totalSoldCost = 0;
-      let tValue = 0;
       let cumulativeBuyAmount = 0;
+      const unitBudget = (Number(cfg.usdCapital) || 0) / Math.max(1, Number(cfg.splits) || 40);
 
       // 사이클 추적용 변수
       let cycleNum = 1;
@@ -1350,7 +1343,6 @@
         const qty = Number(tx.qty) || 0;
         const amount = price * qty;
         const avgBefore = totalQty > 0 ? totalCost / totalQty : 0;
-        let tDelta = 0;
         let rowPnL = 0;
 
         if (tx.type === 'BUY') {
@@ -1359,13 +1351,6 @@
           cash -= amount;
           cumulativeBuyAmount += amount;
 
-          if (tx.tMode === 'CUSTOM') {
-            tDelta = Number(tx.customT) || 0;
-          } else {
-            const baseQty = Math.max(1, Number(cfg.targetQty) || 4);
-            tDelta = Number((qty / baseQty).toFixed(2));
-          }
-          tValue = Math.max(0, Number((tValue + tDelta).toFixed(2)));
         } else if (tx.type === 'SELL_PART') {
           const sellQty = Math.min(totalQty, qty);
           const soldCost = avgBefore * sellQty;
@@ -1379,11 +1364,6 @@
           // 실현손익을 제외한 회수 매도원금(soldCost)만 잔여예수금에 복원
           cash += soldCost;
 
-          if (tx.tMode === 'CUSTOM') {
-            tValue = Math.max(0, Number((tValue + (Number(tx.customT) || 0)).toFixed(2)));
-          } else {
-            tValue = Math.max(0, Number((tValue * 0.75).toFixed(2)));
-          }
         } else if (tx.type === 'SELL_ALL') {
           const sellQty = totalQty > 0 ? totalQty : qty;
           const soldCost = avgBefore * sellQty;
@@ -1399,7 +1379,6 @@
           totalQty = 0;
           // 실현손익을 제외한 회수 매도원금(soldCost)만 잔여예수금에 복원
           cash += soldCost;
-          tValue = 0;
           cumulativeBuyAmount = 0;
 
           // 다음 거래부터 새로운 사이클 시작
@@ -1417,7 +1396,7 @@
           amount,
           cumQty: totalQty,
           avgAfter,
-          tAfter: tValue,
+          roundAfter: unitBudget > 0 ? cumulativeBuyAmount / unitBudget : 0,
           cashAfter: cash,
           rowPnL,
           realizedAfter: realizedPnL
@@ -1444,7 +1423,9 @@
         realizedPnL,
         totalSoldCost,
         realizedReturnPct,
-        tValue,
+        round: unitBudget > 0 ? cumulativeBuyAmount / unitBudget : 0,
+        unitBudget,
+        cashPct: usdCap > 0 ? (cash / usdCap) * 100 : 0,
         cumulativeBuyAmount,
         curPrice,
         evalValue,
@@ -1475,83 +1456,66 @@
 
     function calculateOrdersData(tickerObj, p) {
       const cfg = tickerObj.config;
+      const strat = getStrategyConfig(cfg);
       const splits = Math.max(10, Number(cfg.splits) || 40);
       const baseAvg = p.avgPrice > 0 ? p.avgPrice : (Number(cfg.currentPrice) || 0);
       const prevClose = Number(cfg.prevClose) || 0;
+      const currentPrice = Number(cfg.currentPrice) > 0 ? Number(cfg.currentPrice) : prevClose;
       const targetQty = Math.max(1, Number(cfg.targetQty) || 4);
+      const capital = Number(cfg.usdCapital) || 0;
 
-      const v1UnitBudget = cfg.usdCapital / splits;
-      const v1Round = v1UnitBudget > 0 ? (p.cumulativeBuyAmount / v1UnitBudget) : 0;
-      const v1HalfQty = Math.floor(targetQty / 2);
-      const v1BigQty = targetQty - v1HalfQty;
+      const unitBudget = capital / splits;
+      const round = unitBudget > 0 ? (p.cumulativeBuyAmount / unitBudget) : 0;
+      const halfQty = Math.floor(targetQty / 2);
+      const bigQty = targetQty - halfQty;
 
-      // 기본 Ver 1.0 매도가 (지정가 +10% / +12%)
-      const stdSell10 = Number((baseAvg * 1.10).toFixed(2));
-      const stdSell12 = Number((baseAvg * 1.12).toFixed(2));
+      const sell10 = Number((baseAvg * 1.10).toFixed(2));
+      const sell12 = Number((baseAvg * 1.12).toFixed(2));
+      const selectedSell = strat.takeProfitPct === 10 ? sell10 : sell12;
+      const minSell = p.totalQty > 0 ? selectedSell : null;
+      const avgBuy = capBuyPrice(baseAvg, minSell);
+      const bigBuy = capBuyPrice(baseAvg * 1.15, minSell);
 
-      // 변형 Ver 1.0 제안 조건: 보유수량 > 0 이고, 평단 < 최근종가 × 1.25 < 평단 × 1.12 일 때만 활성화
-      const prevSurgePrice = Number((prevClose * 1.25).toFixed(2));
-      const canSuggestModV1 = p.totalQty > 0 && prevClose > 0 && baseAvg > 0 && prevSurgePrice > baseAvg && prevSurgePrice < stdSell12;
-      const v1Variant = (canSuggestModV1 && cfg.v1Variant === 'modified') ? 'modified' : 'standard';
+      // 박스 위치 (실전 박스 = 위치 측정, 외곽 박스 = 이탈 경보)
+      const boxPos = (price, low, high) => (price > 0 && high > low) ? ((price - low) / (high - low)) * 100 : null;
+      const practicalPos = boxPos(currentPrice, strat.practicalBoxLow, strat.practicalBoxHigh);
+      const outerPos = boxPos(currentPrice, strat.outerBoxLow, strat.outerBoxHigh);
+      const outerBroken = prevClose > 0 && prevClose < strat.outerBoxLow;
+      const outerBreakout = prevClose > 0 && prevClose > strat.outerBoxHigh;
 
-      const modSell12 = canSuggestModV1 ? Math.min(prevSurgePrice, stdSell12) : stdSell12;
-      const modSell12Pct = baseAvg > 0 ? ((modSell12 / baseAvg - 1) * 100) : 12;
-
-      const activeMinSell = v1Variant === 'modified' ? modSell12 : Math.min(stdSell10, stdSell12);
-      const v1MinSell = p.totalQty > 0 ? activeMinSell : null;
-
-      const v1AvgBuy = capBuyPrice(baseAvg, v1MinSell);
-      const v1BigBuy = capBuyPrice(baseAvg * 1.15, v1MinSell);
-
-      const remSplits = Math.max(1, splits - p.tValue);
-      const v4UnitBudget = p.cash / remSplits;
-      const starPct = (splits / 2 - p.tValue) * (40 / splits);
-      const starPrice = Number((baseAvg * (1 + starPct / 100)).toFixed(2));
-      const rawStarBuy = Number(Math.max(0.01, starPrice - 0.01).toFixed(2));
-      const sell20Price = Number((baseAvg * 1.20).toFixed(2));
-      const quarterQty = Math.floor(p.totalQty / 4);
-      const restQty = p.totalQty - quarterQty;
-
-      const v4MinSell = p.totalQty > 0 ? Math.min(starPrice, sell20Price) : null;
-
-      const v4AvgBuy = capBuyPrice(baseAvg, v4MinSell);
-      const v4StarBuy = capBuyPrice(rawStarBuy, v4MinSell);
-
-      const revSellQty = Math.max(1, Math.floor(p.totalQty / 20));
-      const revBuyBudget = p.cash / 4;
-      const revBuyQty = v4StarBuy.price > 0 ? Math.floor(revBuyBudget / v4StarBuy.price) : 0;
+      // 더블링: 현재가 ≤ 평단×0.85 이고, 더블링 후 잔액 ≥ 원금의 50%
+      const triggerPrice = Number((p.avgPrice * 0.85).toFixed(2));
+      const priceGate = p.totalQty > 0 && currentPrice > 0 && p.avgPrice > 0 && currentPrice <= p.avgPrice * 0.85;
+      const residualFloor = capital * 0.5;
+      const maxSpendByCash = Math.max(0, p.cash - residualFloor);
+      const maxQtyByCash = currentPrice > 0 ? Math.floor(maxSpendByCash / currentPrice) : 0;
+      const formulaQtyRaw = (p.totalQty > 0 && currentPrice > 0)
+        ? p.totalQty * (p.avgPrice - currentPrice * 1.10) / (currentPrice * 0.10)
+        : 0;
+      const formulaQty = Math.max(0, Math.floor(formulaQtyRaw));
+      const suggestedQty = Math.min(formulaQty, p.totalQty, maxQtyByCash);
+      const cashGate = suggestedQty > 0;
+      const eligible = priceGate && cashGate && !outerBroken;
+      const spend = suggestedQty * currentPrice;
+      const newAvg = (p.totalQty + suggestedQty) > 0
+        ? (p.totalCost + spend) / (p.totalQty + suggestedQty) : 0;
+      const cashAfter = p.cash - spend;
+      const cashAfterPct = capital > 0 ? (cashAfter / capital) * 100 : 0;
 
       return {
-        splits,
-        baseAvg,
-        prevClose,
-        targetQty,
+        splits, baseAvg, prevClose, currentPrice, targetQty, capital, strat,
         v1: {
-          canSuggestModV1,
-          variant: v1Variant,
-          unitBudget: v1UnitBudget,
-          round: v1Round,
-          halfQty: v1HalfQty,
-          bigQty: v1BigQty,
-          avgBuy: v1AvgBuy,
-          bigBuy: v1BigBuy,
-          stdSell10,
-          stdSell12,
-          modSell12,
-          modSell12Pct,
-          prevSurgePrice
+          unitBudget, round, halfQty, bigQty, avgBuy, bigBuy,
+          sell10, sell12, selectedSell, takeProfitPct: strat.takeProfitPct
         },
-        v4: {
-          unitBudget: v4UnitBudget,
-          starPct,
-          starPrice,
-          avgBuy: v4AvgBuy,
-          starBuy: v4StarBuy,
-          sell20: sell20Price,
-          quarterQty,
-          restQty,
-          revSellQty,
-          revBuyQty
+        doubling: {
+          practicalPos, outerPos, outerBroken, outerBreakout,
+          triggerPrice, priceGate, cashGate, eligible,
+          formulaQty, maxQtyByCash, suggestedQty, spend,
+          newAvg, cashAfter, cashAfterPct,
+          roundsConsumed: unitBudget > 0 ? spend / unitBudget : 0,
+          projectedRound: round + (unitBudget > 0 ? spend / unitBudget : 0),
+          newSell: Number((newAvg * (1 + strat.takeProfitPct / 100)).toFixed(2))
         }
       };
     }
@@ -1649,7 +1613,7 @@
             <td class="py-3 px-3 text-right font-medium text-slate-700 no-wrap">${fmtUsd(p.cash)}</td>
             <td class="py-3 px-3 text-right font-extrabold ${capRetColor} no-wrap">${capRetSign}${p.capitalReturnPct.toFixed(2)}%</td>
             <td class="py-3 px-3 text-right font-bold ${realColor} no-wrap">${realSign}${fmtUsd(p.realizedPnL)} (${realRetSign}${p.realizedReturnPct.toFixed(2)}%)</td>
-            <td class="py-3 px-3 text-center font-bold text-indigo-600 no-wrap">T ${p.tValue.toFixed(2)}</td>
+            <td class="py-3 px-3 text-center font-bold text-indigo-600 no-wrap" title="잔액 ${p.cashPct.toFixed(1)}%">${p.round.toFixed(2)}회</td>
           </tr>
         `;
       }).join('');
@@ -1831,191 +1795,133 @@
     function renderOrderCards(tickerObj, p) {
       const calc = calculateOrdersData(tickerObj, p);
       const v1 = calc.v1;
-      const v4 = calc.v4;
-      const isModified = v1.variant === 'modified';
+      const d = calc.doubling;
+      const strat = calc.strat;
 
-      // 변형 Ver 1.0 탭은 항상 보이되, 조건 미충족 시 비활성화 스타일 및 터치/클릭 툴팁 제공
-      const headerEl = document.getElementById('v1CardHeader');
-      const stdBtn = document.getElementById('v1StdBtn');
-      const modBtn = document.getElementById('v1ModBtn');
-      const titleEl = document.getElementById('v1CardTitle');
-      const tooltipBodyEl = document.getElementById('v1ModTooltipBody');
+      const btn10 = document.getElementById('takeProfit10Btn');
+      const btn12 = document.getElementById('takeProfit12Btn');
+      const activeCls = 'px-2 py-0.5 rounded-md font-extrabold bg-emerald-500 text-white shadow-xs transition no-wrap cursor-pointer';
+      const idleCls = 'px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer';
+      if (btn10) btn10.className = v1.takeProfitPct === 10 ? activeCls : idleCls;
+      if (btn12) btn12.className = v1.takeProfitPct === 12 ? activeCls : idleCls;
 
-      const unavailableReason = p.totalQty === 0
-        ? `현재 보유 수량이 0주입니다. 보유수량 > 0 이고 평단 < 최근종가 × 1.25 < 평단 × 1.12 구간에서 활성화됩니다.`
-        : calc.prevClose <= 0
-          ? `상단 '최근 종가 ($)'를 입력하거나 실시간 시세를 조회해 주세요. 평단(${fmtUsd(calc.baseAvg)}) < 최근종가 × 1.25 < 평단 × 1.12(${fmtUsd(v1.stdSell12)}) 구간에서 활성화됩니다.`
-          : `평단(${fmtUsd(calc.baseAvg)}) < 최근종가×1.25(${fmtUsd(v1.prevSurgePrice)}) < 평단×1.12(${fmtUsd(v1.stdSell12)}) 구간을 벗어나 비활성화되었습니다.`;
-
-      if (tooltipBodyEl) {
-        tooltipBodyEl.textContent = unavailableReason;
-      }
-
-      if (v1.canSuggestModV1) {
-        modBtn.removeAttribute('aria-disabled');
-        modBtn.title = `최근종가(${fmtUsd(calc.prevClose)}) × 1.25 = ${fmtUsd(v1.prevSurgePrice)} (변형 Ver 1.0 제안 가능)`;
-        hideV1ModTooltip();
-      } else {
-        modBtn.setAttribute('aria-disabled', 'true');
-        modBtn.title = `변형 Ver 1.0 제안 불가: ${unavailableReason}`;
-      }
-
-      if (isModified) {
-        headerEl.className = 'relative rounded-t-2xl bg-indigo-950 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2 transition-colors';
-        stdBtn.className = 'px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer';
-        modBtn.className = 'px-2 py-0.5 rounded-md font-extrabold bg-violet-500 text-white shadow-xs transition no-wrap cursor-pointer';
-        titleEl.textContent = '최근종가+25% LOC 조기익절';
-      } else {
-        headerEl.className = 'relative rounded-t-2xl bg-slate-800 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2 transition-colors';
-        stdBtn.className = 'px-2 py-0.5 rounded-md font-extrabold bg-indigo-500 text-white shadow-xs transition no-wrap cursor-pointer';
-        if (v1.canSuggestModV1) {
-          modBtn.className = 'px-2 py-0.5 rounded-md font-bold text-slate-200 hover:text-white transition no-wrap cursor-pointer';
-          titleEl.textContent = '고정 분할 · 지정가 익절';
-        } else {
-          modBtn.className = 'px-2 py-0.5 rounded-md font-semibold text-slate-500 opacity-50 cursor-not-allowed transition no-wrap';
-          titleEl.textContent = '고정 분할 · 지정가 익절 (변형 Ver 1.0 제안 불가)';
-        }
-      }
-
-      const prevSubText = v1.canSuggestModV1 ? ` · 최근종가 ${fmtUsd(calc.prevClose)}` : '';
-      document.getElementById('v1Subtitle').textContent = `1회기준 ${fmtUsd(v1.unitBudget)} · 금액진행 ${v1.round.toFixed(2)}회차${prevSubText}`;
+      document.getElementById('v1Subtitle').textContent =
+        `1회기준 ${fmtUsd(v1.unitBudget)} · 금액진행 ${v1.round.toFixed(2)}회차 · 잔액 ${p.cashPct.toFixed(1)}%`;
 
       let v1Html = '';
       if (p.totalQty === 0) {
         v1Html = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex-1 flex items-center">현재 보유 수량이 0주입니다. 새로운 사이클 1일차 매수를 진행해 주세요.</div>`;
       } else if (v1.round >= calc.splits) {
         const qSell = Math.max(1, Math.floor(p.totalQty / 4));
-        v1Html = `
-          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex-1 flex items-center">
-            ${calc.splits}회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 손절 후 예수금을 확보합니다.
-          </div>
-        `;
+        v1Html = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex-1 flex items-center">${calc.splits}회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 매도 후 예수금을 확보합니다.</div>`;
       } else {
-        const buyRows = `
-          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-            <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v1.avgBuy.capped)}</span>
-            <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.avgBuy.price)} × ${v1.halfQty}주</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 py-1.5">
-            <span class="text-slate-600">② 큰수 LOC 매수 (+15%)${renderCapBadge(v1.bigBuy.capped)}</span>
-            <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.bigBuy.price)} × ${v1.bigQty}주</span>
-          </div>
-        `;
-
-        let sellBlockHtml = '';
-        if (!isModified) {
-          const suggestHint = v1.canSuggestModV1
-            ? `<button type="button" onclick="setV1Variant('modified')" class="ml-auto px-2 py-0.5 rounded bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-300 text-[10px] font-extrabold no-wrap cursor-pointer">변형 1.0 보기 (${fmtUsd(v1.modSell12)} LOC) →</button>`
-            : '';
-
-          sellBlockHtml = `
-            <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 flex-1 flex flex-col justify-center">
-              <div class="text-xs font-bold text-emerald-900 mb-1.5 flex items-center flex-wrap gap-1">
-                <span>매도 주문 (전량 지정가 익절)</span>
-                ${suggestHint}
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-100/70">
-                <span class="text-slate-600">기본 익절 (+10%)</span>
-                <span class="font-bold text-emerald-700 no-wrap">${fmtUsd(v1.stdSell10)} × ${p.totalQty}주</span>
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1.5">
-                <span class="text-slate-600">레버리지 권장 익절 (+12%)</span>
-                <span class="font-bold text-emerald-700 no-wrap">${fmtUsd(v1.stdSell12)} × ${p.totalQty}주</span>
-              </div>
-            </div>
-          `;
-        } else {
-          const surgeBadge = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 border border-violet-300 text-[10px] font-extrabold no-wrap" title="평단(${fmtUsd(calc.baseAvg)}) < 최근종가(${fmtUsd(calc.prevClose)}) × 1.25 = ${fmtUsd(v1.prevSurgePrice)} < 평단×1.12(${fmtUsd(v1.stdSell12)}) 구간 충족">최근종가+25% 조기익절 LOC</span>`;
-
-          sellBlockHtml = `
-            <div class="rounded-xl bg-violet-50/60 border border-violet-200 p-3 flex-1 flex flex-col justify-center">
-              <div class="text-xs font-bold text-violet-950 mb-1.5 flex items-center flex-wrap gap-1">
-                <span>매도 주문 (전량 장마감 LOC 익절)</span>
-                ${surgeBadge}
-              </div>
-              <div class="flex items-center justify-between gap-2 py-1.5">
-                <span class="text-slate-600">조기 LOC 익절 (+${v1.modSell12Pct.toFixed(2)}%)</span>
-                <span class="font-bold text-violet-700 no-wrap">${fmtUsd(v1.modSell12)} × ${p.totalQty}주</span>
-              </div>
-            </div>
-          `;
-        }
-
+        const otherPct = v1.takeProfitPct === 10 ? 12 : 10;
+        const otherSell = v1.takeProfitPct === 10 ? v1.sell12 : v1.sell10;
         v1Html = `
           <div class="rounded-xl bg-blue-50/70 border border-blue-100 p-3 flex-1 flex flex-col justify-center">
             <div class="text-xs font-bold text-blue-900 mb-1.5">매수 주문 (장마감 LOC)</div>
-            ${buyRows}
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
+              <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v1.avgBuy.capped)}</span>
+              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.avgBuy.price)} × ${v1.halfQty}주</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1.5">
+              <span class="text-slate-600">② 큰수 LOC 매수 (+15%)${renderCapBadge(v1.bigBuy.capped)}</span>
+              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.bigBuy.price)} × ${v1.bigQty}주</span>
+            </div>
           </div>
-          ${sellBlockHtml}
-        `;
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 flex-1 flex flex-col justify-center">
+            <div class="text-xs font-bold text-emerald-900 mb-1.5">매도 주문 (전량 지정가 익절)</div>
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-100/70">
+              <span class="text-slate-600 font-bold">선택 익절 (+${v1.takeProfitPct}%)</span>
+              <span class="font-extrabold text-emerald-700 no-wrap">${fmtUsd(v1.selectedSell)} × ${p.totalQty}주</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1.5 text-slate-400">
+              <span>참고 (+${otherPct}%)</span>
+              <span class="no-wrap">${fmtUsd(otherSell)} × ${p.totalQty}주</span>
+            </div>
+          </div>`;
       }
       document.getElementById('v1Body').innerHTML = v1Html;
 
-      const halfSplits = calc.splits / 2;
-      let phaseLabel = `전반전 (T < ${halfSplits})`;
-      if (p.tValue > calc.splits - 1) phaseLabel = `리버스 모드 (T > ${calc.splits - 1})`;
-      else if (p.tValue >= halfSplits) phaseLabel = `후반전 (${halfSplits} ≤ T ≤ ${calc.splits - 1})`;
+      // --- 더블링 카드 ---
+      document.getElementById('doublingSubtitle').textContent =
+        `외곽 ${strat.outerBoxLow}~${strat.outerBoxHigh} · 실전 ${strat.practicalBoxLow}~${strat.practicalBoxHigh}` +
+        (calc.currentPrice > 0 ? ` · 현재가 ${fmtUsd(calc.currentPrice)}` : ' · 현재가 입력 필요');
 
-      const starSign = v4.starPct >= 0 ? '+' : '';
-      document.getElementById('v4Subtitle').textContent = `${phaseLabel} · 별% ${starSign}${v4.starPct.toFixed(2)}% · 별지점 ${fmtUsd(v4.starPrice)}`;
+      const clampPct = v => v === null ? 0 : Math.min(100, Math.max(0, v));
+      const practicalLeft = clampPct(((strat.practicalBoxLow - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
+      const practicalWidth = clampPct(((strat.practicalBoxHigh - strat.practicalBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
+      const markerLeft = clampPct(d.outerPos);
+      const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
+      const zoneLabel = d.practicalPos === null ? '현재가 없음'
+        : d.practicalPos < 0 ? '실전 박스 하단 이탈'
+        : d.practicalPos <= 25 ? '실전 박스 하단권'
+        : d.practicalPos < 75 ? '실전 박스 중단'
+        : d.practicalPos <= 100 ? '실전 박스 상단권' : '실전 박스 상단 돌파';
 
-      let v4Html = '';
+      const gateRow = (ok, label, detail) => `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100">
+          <span class="text-slate-600">${label}</span>
+          <span class="no-wrap font-bold ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ok ? 'PASS' : 'FAIL'} <span class="font-semibold text-slate-500">${detail}</span></span>
+        </div>`;
+
+      const boxInput = (field, label, val) => `
+        <label class="flex items-center gap-1 text-[11px] font-bold text-slate-500">${label}
+          <input type="number" step="0.5" min="0" value="${val}" onchange="updateBoxConfig('${field}', this.value)"
+            class="w-16 h-8 px-1.5 rounded-lg border border-slate-300 bg-white text-center font-extrabold text-slate-800 tabular-nums outline-none focus:border-blue-600" />
+        </label>`;
+
+      let statusHtml;
       if (p.totalQty === 0) {
-        v4Html = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex-1 flex items-center">현재 보유 수량이 0주입니다. 새로운 사이클 1일차 매수를 진행해 주세요.</div>`;
-      } else if (p.tValue > calc.splits - 1) {
-        v4Html = `
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2 text-xs flex-1 flex flex-col justify-center">
-            <div class="font-bold text-amber-900">리버스 모드 가동 (T = ${p.tValue.toFixed(2)})</div>
-            <div class="flex justify-between gap-2"><span>① 첫날 MOC 매도 (보유량 1/20)</span><span class="font-bold text-rose-700 no-wrap">시장가(MOC) × ${v4.revSellQty}주</span></div>
-            <div class="flex justify-between gap-2"><span>② 익일부터 별지점 LOC 매수 (잔금 1/4)${renderCapBadge(v4.starBuy.capped)}</span><span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${v4.revBuyQty}주</span></div>
-            <div class="flex justify-between gap-2"><span>③ 매도 주문 (보유량 1/4 별지점 LOC)</span><span class="font-bold text-emerald-700 no-wrap">${fmtUsd(v4.starPrice)} × ${v4.quarterQty}주</span></div>
-          </div>
-        `;
+        statusHtml = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs">보유 수량이 없어 더블링 판정 대상이 아닙니다.</div>`;
+      } else if (d.eligible) {
+        statusHtml = `
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <div class="text-xs font-extrabold text-emerald-900 mb-1.5">더블링 실행 가능 · 쿨다운 없이 이후 1.0 공식 계속</div>
+            <div class="flex justify-between gap-2 py-1 border-b border-emerald-100"><span class="text-slate-600">제안 수량 (현재가 기준)</span><span class="font-extrabold text-emerald-700 no-wrap">${fmtUsd(calc.currentPrice)} × ${d.suggestedQty}주 = ${fmtUsd(d.spend)}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-emerald-100"><span class="text-slate-600">더블링 후 평단 → 익절가 (+${v1.takeProfitPct}%)</span><span class="font-bold text-slate-800 no-wrap">${fmtUsd(d.newAvg)} → ${fmtUsd(d.newSell)}</span></div>
+            <div class="flex justify-between gap-2 py-1"><span class="text-slate-600">더블링 후 잔액 · 진행 회차</span><span class="font-bold text-slate-800 no-wrap">${fmtUsd(d.cashAfter)} (${d.cashAfterPct.toFixed(1)}%) · ${d.projectedRound.toFixed(2)}회차</span></div>
+          </div>`;
       } else {
-        const isFirstHalf = p.tValue < halfSplits;
-        const halfQty = Math.floor(calc.targetQty / 2);
-        const otherHalfQty = calc.targetQty - halfQty;
-
-        let buySection = '';
-        if (isFirstHalf) {
-          buySection = `
-            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-              <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v4.avgBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.avgBuy.price)} × ${halfQty}주</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 py-1.5">
-              <span class="text-slate-600">② 별지점-$0.01 LOC 매수 (50%)${renderCapBadge(v4.starBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${otherHalfQty}주</span>
-            </div>
-          `;
-        } else {
-          buySection = `
-            <div class="flex items-center justify-between gap-2 py-1.5">
-              <span class="text-slate-600">후반전 100% 별지점-$0.01 LOC${renderCapBadge(v4.starBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v4.starBuy.price)} × ${calc.targetQty}주</span>
-            </div>
-          `;
-        }
-
-        v4Html = `
-          <div class="rounded-xl bg-blue-50/70 border border-blue-100 p-3 flex-1 flex flex-col justify-center">
-            <div class="text-xs font-bold text-blue-900 mb-1.5">매수 주문 (동적 1회매수금 ${fmtUsd(v4.unitBudget)})</div>
-            ${buySection}
-          </div>
-          <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 flex-1 flex flex-col justify-center">
-            <div class="text-xs font-bold text-emerald-900 mb-1.5">매도 주문 (쿼터 별지점 + 잔여 +20%)</div>
-            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-100/70">
-              <span class="text-slate-600">① 보유 1/4 별지점 LOC 매도</span>
-              <span class="font-bold text-emerald-700 no-wrap">${fmtUsd(v4.starPrice)} × ${v4.quarterQty}주</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 py-1.5">
-              <span class="text-slate-600">② 보유 3/4 지정가 익절 (+20%)</span>
-              <span class="font-bold text-emerald-700 no-wrap">${fmtUsd(v4.sell20)} × ${v4.restQty}주</span>
-            </div>
-          </div>
-        `;
+        const reasons = [];
+        if (!d.priceGate) reasons.push(`현재가가 발동가 ${fmtUsd(d.triggerPrice)}보다 높음`);
+        if (!d.cashGate) reasons.push('잔액 50% 하한 때문에 추가 매수 여력 없음');
+        if (d.outerBroken) reasons.push(`최근 종가 ${fmtUsd(calc.prevClose)}가 외곽 하단 ${fmtUsd(strat.outerBoxLow)} 아래로 마감해 잠금`);
+        statusHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">더블링 대기: ${reasons.join(' · ') || '조건 확인 필요'}</div>`;
       }
-      document.getElementById('v4Body').innerHTML = v4Html;
+
+      document.getElementById('doublingBody').innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="flex items-center justify-between gap-2 text-xs mb-2">
+            <span class="font-bold text-slate-700">${zoneLabel}</span>
+            <span class="text-slate-500 no-wrap">실전 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong> · 외곽 위치 ${posText(d.outerPos)}</span>
+          </div>
+          <div class="relative h-3 rounded-full bg-slate-200" aria-hidden="true">
+            <div class="absolute top-0 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
+            <div class="absolute -top-0.5 w-1 h-4 rounded bg-slate-900" style="left:calc(${markerLeft}% - 2px);"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
+            <span>외곽 ${strat.outerBoxLow}</span><span>실전 ${strat.practicalBoxLow}~${strat.practicalBoxHigh}</span><span>외곽 ${strat.outerBoxHigh}</span>
+          </div>
+          ${d.outerBroken ? `<div class="mt-2 text-[11px] font-extrabold text-rose-700">외곽 박스 하단 이탈 마감 · 더블링 잠금 (1.0 매수는 계속)</div>` : ''}
+          ${d.outerBreakout ? `<div class="mt-2 text-[11px] font-extrabold text-indigo-700">외곽 박스 상단 돌파 마감 · 박스 재설정 검토</div>` : ''}
+          <div class="flex flex-wrap gap-x-3 gap-y-1.5 mt-2.5">
+            ${boxInput('outerBoxLow','외곽 하단',strat.outerBoxLow)}
+            ${boxInput('outerBoxHigh','외곽 상단',strat.outerBoxHigh)}
+            ${boxInput('practicalBoxLow','실전 하단',strat.practicalBoxLow)}
+            ${boxInput('practicalBoxHigh','실전 상단',strat.practicalBoxHigh)}
+          </div>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-3">
+          ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동가 ${fmtUsd(d.triggerPrice)}`)}
+          ${gateRow(d.cashGate, '② 더블링 후 잔액 ≥ 50%', d.suggestedQty > 0 ? `${d.cashAfterPct.toFixed(1)}%` : `현재 ${p.cashPct.toFixed(1)}%`)}
+          ${gateRow(!d.outerBroken, '③ 외곽 박스 이탈 아님', calc.prevClose > 0 ? `최근종가 ${fmtUsd(calc.prevClose)}` : '최근종가 필요')}
+          <div class="flex items-center justify-between gap-2 py-1.5 text-[11px] text-slate-500">
+            <span>수량 산정: 공식 ${d.formulaQty}주 · 1:1 상한 ${p.totalQty}주 · 잔액 상한 ${d.maxQtyByCash}주 중 최소</span>
+            <span class="no-wrap font-bold text-slate-700">${d.suggestedQty}주</span>
+          </div>
+        </div>
+        ${statusHtml}`;
     }
 
     function renderTable(rows) {
@@ -2061,7 +1967,7 @@
             <td class="py-2.5 px-3 text-right font-medium text-slate-600 no-wrap">${fmtUsd(r.amount)}</td>
             <td class="py-2.5 px-3 text-right font-bold text-slate-900 no-wrap">${r.cumQty}주</td>
             <td class="py-2.5 px-3 text-right font-bold text-blue-600 no-wrap">${fmtUsd(r.avgAfter)}</td>
-            <td class="py-2.5 px-3 text-center font-bold text-indigo-600 no-wrap">${r.tAfter.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-indigo-600 no-wrap">${r.roundAfter.toFixed(2)}</td>
             <td class="py-2.5 px-3 text-right font-medium text-slate-700 no-wrap">${fmtUsd(r.cashAfter)}</td>
             <td class="py-2.5 px-3 text-right font-bold ${rColor} no-wrap">${rDisplay}</td>
             <td class="py-2.5 px-3 text-left" style="max-width:175px; width:175px;">
@@ -2204,54 +2110,34 @@
       showToast(`${splits}분할 선택 · 일일목표 ${autoQty}주로 자동 계산되었습니다.`);
     }
 
-    function handleV1ModClick(event) {
-      if (event) event.stopPropagation();
+    function setTakeProfitPct(pct) {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
-      const p = computePortfolio(tickerObj);
-      const calc = calculateOrdersData(tickerObj, p);
-      if (!calc.v1.canSuggestModV1) {
-        toggleV1ModTooltip();
-        return;
-      }
-      hideV1ModTooltip();
-      setV1Variant('modified');
-    }
-
-    function toggleV1ModTooltip() {
-      const tip = document.getElementById('v1ModTooltip');
-      if (!tip) return;
-      tip.classList.toggle('hidden');
-    }
-
-    function hideV1ModTooltip() {
-      const tip = document.getElementById('v1ModTooltip');
-      if (!tip) return;
-      tip.classList.add('hidden');
-    }
-
-    document.addEventListener('click', (e) => {
-      const tip = document.getElementById('v1ModTooltip');
-      const modBtn = document.getElementById('v1ModBtn');
-      if (!tip || tip.classList.contains('hidden')) return;
-      if (!tip.contains(e.target) && (!modBtn || !modBtn.contains(e.target))) {
-        hideV1ModTooltip();
-      }
-    });
-
-    function setV1Variant(variant) {
-      const tickerObj = getActiveTickerObj();
-      if (!tickerObj) return;
-      const p = computePortfolio(tickerObj);
-      const calc = calculateOrdersData(tickerObj, p);
-      if (variant === 'modified' && !calc.v1.canSuggestModV1) {
-        toggleV1ModTooltip();
-        return;
-      }
-      hideV1ModTooltip();
-      tickerObj.config.v1Variant = variant === 'modified' ? 'modified' : 'standard';
+      tickerObj.config.takeProfitPct = pct === 10 ? 10 : 12;
       saveState();
       renderAll();
+      showToast(`익절률 +${tickerObj.config.takeProfitPct}%로 설정되었습니다.`);
+    }
+
+    function updateBoxConfig(field, rawValue) {
+      const tickerObj = getActiveTickerObj();
+      if (!tickerObj) return;
+      const value = parseFloat(rawValue);
+      if (!Number.isFinite(value) || value <= 0) {
+        showToast('박스 값은 0보다 큰 숫자로 입력해 주세요.');
+        renderAll();
+        return;
+      }
+      const next = { ...getStrategyConfig(tickerObj.config), [field]: value };
+      if (next.outerBoxLow >= next.outerBoxHigh || next.practicalBoxLow >= next.practicalBoxHigh) {
+        showToast('박스 하단은 상단보다 작아야 합니다.');
+        renderAll();
+        return;
+      }
+      tickerObj.config[field] = value;
+      saveState();
+      renderAll();
+      showToast('박스 설정이 반영되었습니다.');
     }
 
     function changeTargetQty(delta) {
@@ -2382,36 +2268,17 @@
       showToast(`${target.config.ticker} 종목이 삭제되었습니다.`);
     }
 
-    function toggleCustomTInput() {
-      const mode = document.getElementById('txTMode').value;
-      const customInput = document.getElementById('txCustomT');
-      if (mode === 'CUSTOM') customInput.classList.remove('hidden');
-      else customInput.classList.add('hidden');
-    }
-
     function updateTxPreview() {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
-      const type = document.getElementById('txType').value;
       const price = parseFloat(document.getElementById('txPrice').value) || 0;
       const qty = parseInt(document.getElementById('txQty').value, 10) || 0;
-      const tMode = document.getElementById('txTMode').value;
-      const customT = parseFloat(document.getElementById('txCustomT').value) || 0;
       const amount = price * qty;
-
-      let tText = 'T +0.00';
-      if (type === 'BUY') {
-        const delta = tMode === 'CUSTOM' ? customT : (qty / Math.max(1, tickerObj.config.targetQty));
-        tText = `T ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`;
-      } else if (type === 'SELL_PART') {
-        tText = tMode === 'CUSTOM' ? `T ${customT >= 0 ? '+' : ''}${customT.toFixed(2)}` : 'T × 0.75 (쿼터)';
-      } else if (type === 'SELL_ALL') {
-        tText = 'T → 0.00 (리셋)';
-      }
-
+      const capital = Number(tickerObj.config.usdCapital) || 0;
+      const pct = capital > 0 ? (amount / capital) * 100 : 0;
       document.getElementById('txPreviewBox').innerHTML = `
         <span>${fmtUsd(amount)}</span>
-        <span class="text-blue-600">${tText}</span>
+        <span class="text-blue-600">원금 대비 ${pct.toFixed(1)}%</span>
       `;
     }
 
@@ -2423,8 +2290,6 @@
       const type = document.getElementById('txType').value;
       const price = parseFloat(document.getElementById('txPrice').value);
       const qty = parseInt(document.getElementById('txQty').value, 10);
-      const tMode = document.getElementById('txTMode').value;
-      const customT = parseFloat(document.getElementById('txCustomT').value) || 0;
       const memo = document.getElementById('txMemo').value.trim();
 
       if (isNaN(price) || price <= 0) {
@@ -2442,8 +2307,6 @@
         type,
         price,
         qty,
-        tMode,
-        customT,
         memo
       });
 
@@ -2483,41 +2346,24 @@
       const p = computePortfolio(tickerObj);
       const cfg = tickerObj.config;
       const calc = calculateOrdersData(tickerObj, p);
+      const v1 = calc.v1;
+      const d = calc.doubling;
       let text = '';
 
-      if (ver === 'v1') {
-        const v1 = calc.v1;
-        if (v1.variant === 'modified') {
-          text = `[${cfg.ticker} 변형 Ver 1.0 주문표 | ${calc.splits}분할 | 최근종가 $${calc.prevClose.toFixed(2)} × 1.25 조기익절 LOC]\n` +
-                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${v1.halfQty}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${v1.bigQty}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 조기 LOC 익절(+${v1.modSell12Pct.toFixed(2)}%): $${v1.modSell12.toFixed(2)} × ${p.totalQty}주`;
-        } else {
-          text = `[${cfg.ticker} 라오어 Ver 1.0 주문표 | ${calc.splits}분할]\n` +
-                 `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${v1.halfQty}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${v1.bigQty}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 전량 지정가 매도(+10%): $${v1.stdSell10.toFixed(2)} × ${p.totalQty}주\n` +
-                 `- 전량 지정가 매도(+12%): $${v1.stdSell12.toFixed(2)} × ${p.totalQty}주`;
-        }
+      if (ver === 'doubling') {
+        text = `[${cfg.ticker} 박스권 더블링 판정 | 외곽 ${calc.strat.outerBoxLow}~${calc.strat.outerBoxHigh} · 실전 ${calc.strat.practicalBoxLow}~${calc.strat.practicalBoxHigh}]\n` +
+               `- 현재가: $${calc.currentPrice.toFixed(2)} / 발동가(평단-15%): $${d.triggerPrice.toFixed(2)} / 조건① ${d.priceGate ? 'PASS' : 'FAIL'}\n` +
+               `- 잔액 조건② ${d.cashGate ? 'PASS' : 'FAIL'} / 외곽 이탈 잠금 ${d.outerBroken ? 'ON' : 'OFF'}\n` +
+               (d.eligible
+                 ? `- 더블링 제안: $${calc.currentPrice.toFixed(2)} × ${d.suggestedQty}주 = $${d.spend.toFixed(2)}\n` +
+                   `- 더블링 후 평단 $${d.newAvg.toFixed(2)} · 익절가(+${v1.takeProfitPct}%) $${d.newSell.toFixed(2)} · 잔액 $${d.cashAfter.toFixed(2)} (${d.cashAfterPct.toFixed(1)}%)`
+                 : `- 더블링 대기 (제안 수량 ${d.suggestedQty}주)`);
       } else {
-        const v4 = calc.v4;
-        const halfSplits = calc.splits / 2;
-        const isFirstHalf = p.tValue < halfSplits;
-        const halfQty = Math.floor(calc.targetQty / 2);
-        const otherQty = calc.targetQty - halfQty;
-
-        if (isFirstHalf) {
-          text = `[${cfg.ticker} 라오어 4.0 주문표 | ${calc.splits}분할 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
-                 `- 평단 LOC 매수: $${v4.avgBuy.price.toFixed(2)} × ${halfQty}주${v4.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${otherQty}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 쿼터 별지점 LOC 매도(1/4): $${v4.starPrice.toFixed(2)} × ${v4.quarterQty}주\n` +
-                 `- 지정가 익절 매도(+20%, 3/4): $${v4.sell20.toFixed(2)} × ${v4.restQty}주`;
-        } else {
-          text = `[${cfg.ticker} 라오어 4.0 주문표 | ${calc.splits}분할 | T=${p.tValue.toFixed(2)} | 별지점 $${v4.starPrice.toFixed(2)}]\n` +
-                 `- 후반전 별지점-$0.01 LOC 매수: $${v4.starBuy.price.toFixed(2)} × ${calc.targetQty}주${v4.starBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
-                 `- 쿼터 별지점 LOC 매도(1/4): $${v4.starPrice.toFixed(2)} × ${v4.quarterQty}주\n` +
-                 `- 지정가 익절 매도(+20%, 3/4): $${v4.sell20.toFixed(2)} × ${v4.restQty}주`;
-        }
+        text = `[${cfg.ticker} 무한매수 1.0 주문표 | ${calc.splits}분할 | 익절 +${v1.takeProfitPct}%]\n` +
+               `- 평단 LOC 매수: $${v1.avgBuy.price.toFixed(2)} × ${v1.halfQty}주${v1.avgBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+               `- 큰수 LOC 매수: $${v1.bigBuy.price.toFixed(2)} × ${v1.bigQty}주${v1.bigBuy.capped ? ' (자전방지 상한적용)' : ''}\n` +
+               `- 전량 지정가 매도(+${v1.takeProfitPct}%): $${v1.selectedSell.toFixed(2)} × ${p.totalQty}주` +
+               (d.eligible ? `\n- 더블링 가능: $${calc.currentPrice.toFixed(2)} × ${d.suggestedQty}주 (후 잔액 ${d.cashAfterPct.toFixed(1)}%)` : '');
       }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2841,10 +2687,8 @@
       applyAllocationToTicker,
       updateBasicConfig,
       selectSplitPreset,
-      handleV1ModClick,
-      toggleV1ModTooltip,
-      hideV1ModTooltip,
-      setV1Variant,
+      setTakeProfitPct,
+      updateBoxConfig,
       changeTargetQty,
       updatePrevClose,
       applyCurrentPrice,
@@ -2853,7 +2697,6 @@
       closeAddTickerModal,
       confirmAddTicker,
       deleteTicker,
-      toggleCustomTInput,
       updateTxPreview,
       addTransaction,
       deleteTransaction,
