@@ -1919,11 +1919,11 @@
             ${calc.currentPrice > 0 ? `<div class="absolute bottom-[18px] w-0.5 h-[10px] bg-blue-700" style="left:calc(${markerLeft}% - 1px);"></div>
             <button type="button" title="현재가 ${fmtUsd(calc.currentPrice)} · 괴리율 ${divergenceText}" class="absolute bottom-0 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-blue-700 text-white text-[10px] font-extrabold leading-none shadow-sm border border-blue-800 cursor-default no-wrap" style="left:${Math.min(94, Math.max(6, markerLeft))}%;">현재</button>` : ''}
           </div>
-          <div class="relative h-8 text-[10px] text-slate-500 tabular-nums">
-            <span class="absolute left-0 text-left leading-tight">외곽 하단<br><strong class="text-slate-700">$${strat.outerBoxLow}</strong></span>
-            <span class="absolute -translate-x-1/2 text-center leading-tight" style="left:${tickLeft(strat.practicalBoxLow)}%;">실전 하단<br><strong class="text-blue-700">$${strat.practicalBoxLow}</strong></span>
-            <span class="absolute -translate-x-1/2 text-center leading-tight" style="left:${tickLeft(strat.practicalBoxHigh)}%;">실전 상단<br><strong class="text-blue-700">$${strat.practicalBoxHigh}</strong></span>
-            <span class="absolute right-0 text-right leading-tight">외곽 상단<br><strong class="text-slate-700">$${strat.outerBoxHigh}</strong></span>
+          <div class="relative h-9 text-[10px] text-slate-500 tabular-nums">
+            <span class="absolute left-0 top-0 no-wrap">외곽 하단 <strong class="text-slate-700">$${strat.outerBoxLow}</strong></span>
+            <span class="absolute right-0 top-0 no-wrap">외곽 상단 <strong class="text-slate-700">$${strat.outerBoxHigh}</strong></span>
+            <span class="absolute top-4 -translate-x-1/2 no-wrap" style="left:${tickLeft(strat.practicalBoxLow)}%;">실전 하단 <strong class="text-blue-700">$${strat.practicalBoxLow}</strong></span>
+            <span class="absolute top-4 -translate-x-1/2 no-wrap" style="left:${tickLeft(strat.practicalBoxHigh)}%;">실전 상단 <strong class="text-blue-700">$${strat.practicalBoxHigh}</strong></span>
           </div>
           <div class="flex flex-wrap gap-1.5 text-[11px] font-bold tabular-nums">
             <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span>평단 ${p.avgPrice > 0 ? fmtUsd(p.avgPrice) : '-'}</span>
