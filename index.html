@@ -461,15 +461,15 @@
           <div class="form-field min-w-[186px]">
             <div class="flex items-center gap-1 mb-1">
               <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center" title="정규장 및 프리마켓·애프터마켓(시간외) 실시간 시세를 반영합니다">실시간 현재가 ($)</label>
-              <span aria-hidden="true" class="px-2.5 text-xs font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">조회 적용</span>
+              <span aria-hidden="true" class="px-2.5 text-xs font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">적용 조회</span>
             </div>
             <div class="flex gap-1">
               <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-slate-800 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
-              <button type="button" onclick="applyCurrentPrice(true)" title="API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
-                조회
-              </button>
               <button type="button" onclick="applyCurrentPrice()" title="입력한 숫자를 현재가로 수동 반영" class="px-2.5 h-[44px] rounded-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
                 적용
+              </button>
+              <button type="button" onclick="applyCurrentPrice(true)" title="API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+                조회
               </button>
             </div>
           </div>
