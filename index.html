@@ -955,7 +955,8 @@
           provider: 'twelvedata',
           key: ''
         },
-        tickers: [firstTicker]
+        tickers: [firstTicker],
+        deletedTxIds: []
       };
     }
 
@@ -994,7 +995,8 @@
             provider: (parsed.api && parsed.api.provider) ? parsed.api.provider : 'twelvedata',
             key: (parsed.api && parsed.api.key) ? parsed.api.key : ''
           },
-          tickers: parsed.tickers
+          tickers: parsed.tickers,
+          deletedTxIds: Array.isArray(parsed.deletedTxIds) ? parsed.deletedTxIds : []
         };
       } catch (e) {
         return getInitialState();
@@ -1031,14 +1033,17 @@
           const remoteSnap = await getDoc(userDocRef);
           if (remoteSnap.exists()) {
             const remote = remoteSnap.data();
+            const tomb = new Set([...(state.deletedTxIds || []), ...(remote.deletedTxIds || [])]);
+            state.deletedTxIds = [...tomb];
             if (Array.isArray(remote.tickers)) {
               remote.tickers.forEach(rt => {
                 const lt = state.tickers.find(t => t.id === rt.id || (t.config && rt.config && t.config.ticker === rt.config.ticker));
                 if (!lt) { state.tickers.push(rt); return; }
                 const known = new Set((lt.transactions || []).map(tx => tx.id));
                 (rt.transactions || []).forEach(tx => {
-                  if (!known.has(tx.id)) lt.transactions.push(tx);
+                  if (!known.has(tx.id) && !tomb.has(tx.id)) lt.transactions.push(tx);
                 });
+                lt.transactions = lt.transactions.filter(tx => !tomb.has(tx.id));
               });
             }
           }
@@ -1139,7 +1144,8 @@
                     provider: (remote.api && remote.api.provider) ? remote.api.provider : 'twelvedata',
                     key: (remote.api && remote.api.key) ? remote.api.key : ''
                   },
-                  tickers: Array.isArray(remote.tickers) ? remote.tickers : []
+                  tickers: Array.isArray(remote.tickers) ? remote.tickers : [],
+                  deletedTxIds: Array.isArray(remote.deletedTxIds) ? remote.deletedTxIds : []
                 };
                 safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                 cloudReady = true;
@@ -1284,7 +1290,8 @@
           globalExchangeRate: Number(parsed.globalExchangeRate) || 1336,
           activeView: parsed.activeView || 'OVERVIEW',
           api: parsed.api || { provider: 'twelvedata', key: '' },
-          tickers: parsed.tickers
+          tickers: parsed.tickers,
+          deletedTxIds: Array.isArray(parsed.deletedTxIds) ? parsed.deletedTxIds : []
         };
         cloudReady = true;
         saveState();
@@ -2430,6 +2437,7 @@
     function deleteTransaction(txId) {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
+      state.deletedTxIds = [...new Set([...(state.deletedTxIds || []), txId])];
       tickerObj.transactions = tickerObj.transactions.filter(t => t.id !== txId);
       saveState();
       renderAll();
@@ -2439,6 +2447,7 @@
     function clearCurrentTickerLogs() {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
+      state.deletedTxIds = [...new Set([...(state.deletedTxIds || []), ...tickerObj.transactions.map(t => t.id)])];
       tickerObj.transactions = [];
       selectedCycleFilter = 'ALL';
       saveState();
