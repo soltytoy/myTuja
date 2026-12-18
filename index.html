@@ -717,6 +717,12 @@
           <button type="button" onclick="forceSyncNow()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">
             지금 동기화
           </button>
+          <button type="button" onclick="exportStateJson()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">
+            데이터 내보내기
+          </button>
+          <button type="button" onclick="importStateJson()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-extrabold text-amber-800 cursor-pointer">
+            데이터 복원
+          </button>
           <button type="button" onclick="signOutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">
             로그아웃
           </button>
@@ -1233,6 +1239,40 @@
       await signOut(fbAuth);
       closeAuthModal();
       showToast('로그아웃되었습니다.');
+    }
+
+    function exportStateJson() {
+      const raw = JSON.stringify(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(() => showToast('데이터 JSON이 클립보드에 복사되었습니다.'));
+      } else {
+        window.prompt('아래 JSON을 복사해 보관하세요.', raw);
+      }
+    }
+
+    function importStateJson() {
+      const backupRaw = safeStorage.getItem(STORAGE_KEY + '_backup');
+      const useBackup = backupRaw && window.confirm('이 기기에 자동 백업이 있습니다. 백업으로 복원할까요? (취소하면 JSON 붙여넣기)');
+      const raw = useBackup ? backupRaw : window.prompt('복원할 데이터 JSON을 붙여넣으세요.');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.tickers)) throw new Error('형식 오류');
+        if (!window.confirm(`종목 ${parsed.tickers.length}개, 거래 ${countTransactions(parsed)}건으로 복원합니다. 계속할까요?`)) return;
+        state = {
+          totalPortfolioKrw: Number(parsed.totalPortfolioKrw) || 10000000,
+          globalExchangeRate: Number(parsed.globalExchangeRate) || 1336,
+          activeView: parsed.activeView || 'OVERVIEW',
+          api: parsed.api || { provider: 'twelvedata', key: '' },
+          tickers: parsed.tickers
+        };
+        cloudReady = true;
+        saveState();
+        renderAll();
+        showToast('데이터가 복원되었습니다.');
+      } catch (e) {
+        showToast('복원 실패: 올바른 JSON이 아닙니다.');
+      }
     }
 
     function forceSyncNow() {
@@ -2766,6 +2806,8 @@
       resetPassword,
       signOutUser,
       forceSyncNow,
+      exportStateJson,
+      importStateJson,
       formatKrwInput,
       formatDecimalCommaInput
     });
