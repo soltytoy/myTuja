@@ -966,6 +966,7 @@
     let unsubscribeSnapshot = null;
     let isApplyingRemote = false;
     let cloudSaveTimer = null;
+    let cloudReady = false; // 첫 클라우드 스냅샷 적용 전에는 클라우드에 쓰지 않는다 (빈 로컬 상태가 클라우드를 덮는 사고 방지)
 
     function isFirebaseConfigured() {
       return FIREBASE_CONFIG &&
@@ -994,9 +995,14 @@
       }
     }
 
+    function countTransactions(st) {
+      return (st && Array.isArray(st.tickers))
+        ? st.tickers.reduce((n, t) => n + ((t.transactions || []).length), 0) : 0;
+    }
+
     function saveState() {
       safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (currentUser && fbDb && !isApplyingRemote) {
+      if (currentUser && fbDb && !isApplyingRemote && cloudReady) {
         scheduleCloudSave();
       }
     }
@@ -1084,12 +1090,21 @@
             const snap = await getDoc(userDocRef);
 
             if (!snap.exists()) {
+              cloudReady = true;
               await pushStateToCloud();
             }
 
             unsubscribeSnapshot = onSnapshot(userDocRef, (docSnap) => {
               if (!docSnap.exists()) return;
               const remote = docSnap.data();
+              // 클라우드가 로컬보다 비어 있으면 덮어쓰기 전에 로컬을 백업해 둔다
+              try {
+                const localRaw = safeStorage.getItem(STORAGE_KEY);
+                const localParsed = localRaw ? JSON.parse(localRaw) : null;
+                if (countTransactions(localParsed) > countTransactions(remote)) {
+                  safeStorage.setItem(STORAGE_KEY + '_backup', localRaw);
+                }
+              } catch (e) {}
               isApplyingRemote = true;
               try {
                 state = {
@@ -1103,6 +1118,7 @@
                   tickers: Array.isArray(remote.tickers) ? remote.tickers : []
                 };
                 safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                cloudReady = true;
                 renderAll();
                 setCloudStatus('synced', '클라우드 동기화됨');
               } finally {
@@ -1113,6 +1129,7 @@
               setCloudStatus('error', '동기화 권한 오류');
             });
           } else {
+            cloudReady = false;
             banner.classList.remove('hidden');
             authBtnText.textContent = '로그인 / 회원가입';
             loggedOutBody.classList.remove('hidden');
