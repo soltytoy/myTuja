@@ -875,7 +875,8 @@
       doc,
       getDoc,
       setDoc,
-      onSnapshot
+      onSnapshot,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // =========================================================================
@@ -1023,34 +1024,44 @@
       }, 450);
     }
 
+    function mergeRemoteIntoState(remote) {
+      const tomb = new Set([...(state.deletedTxIds || []), ...(remote.deletedTxIds || [])]);
+      state.deletedTxIds = [...tomb];
+      if (!Array.isArray(remote.tickers)) return;
+      remote.tickers.forEach(rt => {
+        const lt = state.tickers.find(t => t.id === rt.id || (t.config && rt.config && t.config.ticker === rt.config.ticker));
+        if (!lt) {
+          rt.transactions = (rt.transactions || []).filter(tx => !tomb.has(tx.id));
+          state.tickers.push(rt);
+          return;
+        }
+        const byId = new Map((lt.transactions || []).map(tx => [tx.id, tx]));
+        (rt.transactions || []).forEach(tx => {
+          if (tomb.has(tx.id)) return;
+          const local = byId.get(tx.id);
+          if (!local) { lt.transactions.push(tx); byId.set(tx.id, tx); }
+          else if (String(tx.updatedAt || '') > String(local.updatedAt || '')) {
+            Object.assign(local, tx); // 더 최근에 수정된 기록(메모 포함)이 이긴다
+          }
+        });
+        lt.transactions = lt.transactions.filter(tx => !tomb.has(tx.id));
+      });
+    }
+
     async function pushStateToCloud() {
       if (!currentUser || !fbDb) return;
       try {
         const userDocRef = doc(fbDb, 'users', currentUser.uid, 'infiniteBuy', 'portfolio');
-        // 다중 기기 보호: 저장 전에 클라우드를 읽어 거래 기록을 id 기준으로 합친다.
-        // 오래된 탭이 최신 기록을 덮어쓰지 않도록, 클라우드에만 있는 거래는 보존한다.
-        try {
-          const remoteSnap = await getDoc(userDocRef);
-          if (remoteSnap.exists()) {
-            const remote = remoteSnap.data();
-            const tomb = new Set([...(state.deletedTxIds || []), ...(remote.deletedTxIds || [])]);
-            state.deletedTxIds = [...tomb];
-            if (Array.isArray(remote.tickers)) {
-              remote.tickers.forEach(rt => {
-                const lt = state.tickers.find(t => t.id === rt.id || (t.config && rt.config && t.config.ticker === rt.config.ticker));
-                if (!lt) { state.tickers.push(rt); return; }
-                const known = new Set((lt.transactions || []).map(tx => tx.id));
-                (rt.transactions || []).forEach(tx => {
-                  if (!known.has(tx.id) && !tomb.has(tx.id)) lt.transactions.push(tx);
-                });
-                lt.transactions = lt.transactions.filter(tx => !tomb.has(tx.id));
-              });
-            }
-          }
-        } catch (e) { /* 병합 실패 시에도 저장은 계속한다 */ }
-        const payload = JSON.parse(JSON.stringify(state));
-        payload.updatedAt = new Date().toISOString();
-        await setDoc(userDocRef, payload, { merge: true });
+        // 트랜잭션 병합 저장: 읽고-합치고-쓰는 과정이 원자적이라
+        // 두 기기가 동시에 저장해도 나중 저장이 먼저 것을 덮지 않는다.
+        await runTransaction(fbDb, async (transaction) => {
+          const remoteSnap = await transaction.get(userDocRef);
+          if (remoteSnap.exists()) mergeRemoteIntoState(remoteSnap.data());
+          const payload = JSON.parse(JSON.stringify(state));
+          payload.updatedAt = new Date().toISOString();
+          transaction.set(userDocRef, payload, { merge: true });
+        });
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         setCloudStatus('synced', `동기화 완료 (${timeStr})`);
         const syncDisp = document.getElementById('authLastSyncDisplay');
@@ -2108,6 +2119,7 @@
       if (!tx || tx.date === newDate) return;
 
       tx.date = newDate;
+      tx.updatedAt = new Date().toISOString();
       saveState();
       renderAll();
       showToast(`거래일자가 ${newDate}(으)로 수정되었습니다.`);
@@ -2420,7 +2432,8 @@
         type,
         price,
         qty,
-        memo
+        memo,
+        updatedAt: new Date().toISOString()
       });
 
       // 체결단가가 실시간 현재가를 덮어쓰지 않고 유지함
@@ -2520,6 +2533,7 @@
       const tx = tickerObj.transactions.find(t => t.id === editingMemoTxId);
       if (tx) {
         tx.memo = document.getElementById('memoModalTextarea').value.trim();
+        tx.updatedAt = new Date().toISOString();
         saveState();
         renderAll();
         showToast('메모가 수정되었습니다.');
