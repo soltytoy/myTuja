@@ -1593,8 +1593,9 @@
         : 0;
       const formulaQty = Math.max(0, Math.floor(formulaQtyRaw));
       const suggestedQty = Math.min(formulaQty, p.totalQty, maxQtyByCash);
-      const cashGate = suggestedQty > 0;
-      const eligible = priceGate && cashGate && !outerBroken;
+      // ②는 잔액 조건만 본다: 50% 하한을 지키며 1주라도 살 수 있으면 PASS
+      const cashGate = maxQtyByCash > 0;
+      const eligible = priceGate && cashGate && !outerBroken && suggestedQty > 0;
       const spend = suggestedQty * currentPrice;
       const newAvg = (p.totalQty + suggestedQty) > 0
         ? (p.totalCost + spend) / (p.totalQty + suggestedQty) : 0;
