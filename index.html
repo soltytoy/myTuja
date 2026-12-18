@@ -465,7 +465,7 @@
             </div>
             <div class="flex gap-1">
               <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-slate-800 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
-              <button type="button" onclick="applyCurrentPrice()" title="입력한 현재가 반영 (빈칸일 경우 API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+              <button type="button" onclick="applyCurrentPrice(true)" title="API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회 (수동 입력은 숫자 입력 후 Enter)" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
                 조회
               </button>
             </div>
@@ -2298,13 +2298,15 @@
       showToast(`${tickerObj.config.ticker} 최근 종가 ${fmtUsd(tickerObj.config.prevClose)} 반영 완료`);
     }
 
-    function applyCurrentPrice() {
+    function applyCurrentPrice(forceFetch = false) {
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
       const inputEl = document.getElementById('currentPriceInput');
       const raw = String(inputEl.value).replace(/,/g, '').trim();
 
-      if (!raw) {
+      // 조회 버튼: 칸에 값이 있어도 항상 API 실시간 시세를 가져온다.
+      // 수동 입력은 숫자를 고친 뒤 Enter로 반영한다.
+      if (forceFetch || !raw) {
         fetchLivePriceForTicker(tickerObj, true);
         return;
       }
