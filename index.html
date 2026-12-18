@@ -1025,6 +1025,24 @@
       if (!currentUser || !fbDb) return;
       try {
         const userDocRef = doc(fbDb, 'users', currentUser.uid, 'infiniteBuy', 'portfolio');
+        // 다중 기기 보호: 저장 전에 클라우드를 읽어 거래 기록을 id 기준으로 합친다.
+        // 오래된 탭이 최신 기록을 덮어쓰지 않도록, 클라우드에만 있는 거래는 보존한다.
+        try {
+          const remoteSnap = await getDoc(userDocRef);
+          if (remoteSnap.exists()) {
+            const remote = remoteSnap.data();
+            if (Array.isArray(remote.tickers)) {
+              remote.tickers.forEach(rt => {
+                const lt = state.tickers.find(t => t.id === rt.id || (t.config && rt.config && t.config.ticker === rt.config.ticker));
+                if (!lt) { state.tickers.push(rt); return; }
+                const known = new Set((lt.transactions || []).map(tx => tx.id));
+                (rt.transactions || []).forEach(tx => {
+                  if (!known.has(tx.id)) lt.transactions.push(tx);
+                });
+              });
+            }
+          }
+        } catch (e) { /* 병합 실패 시에도 저장은 계속한다 */ }
         const payload = JSON.parse(JSON.stringify(state));
         payload.updatedAt = new Date().toISOString();
         await setDoc(userDocRef, payload, { merge: true });
