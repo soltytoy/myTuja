@@ -1243,6 +1243,8 @@
 
     function exportStateJson() {
       const raw = JSON.stringify(state);
+      safeStorage.setItem(STORAGE_KEY + '_backup', raw);
+      safeStorage.setItem(STORAGE_KEY + '_backup_at', new Date().toISOString());
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(raw).then(() => showToast('데이터 JSON이 클립보드에 복사되었습니다.'));
       } else {
