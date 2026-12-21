@@ -2006,30 +2006,30 @@
       document.getElementById('doublingBody').innerHTML = `
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
           <div class="flex items-center justify-between gap-2 text-xs mb-1">
-            <span class="font-bold text-slate-700">${zoneLabel}</span>
-            <span class="flex items-center gap-1.5 no-wrap">
-              <span class="text-slate-500">실전 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong></span>
-              <span class="px-1.5 py-0.5 rounded-md border text-[11px] font-extrabold tabular-nums ${divergenceCls}" title="현재가와 평단의 괴리율">괴리율 ${divergenceText}</span>
+            <span class="font-bold text-slate-700">박스권 상황</span>
+            <span class="flex items-center gap-1.5 no-wrap text-slate-500">
+              <span>실전박스 내 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong></span>
+              <span class="text-slate-300">·</span>
+              <span>현재-평단 괴리율 <strong class="${divergencePct === null ? 'text-slate-500' : divergencePct < 0 ? 'text-blue-700' : 'text-rose-600'}">${divergenceText}</strong></span>
             </span>
           </div>
-          <div class="relative h-11" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 괴리율 ${divergenceText}">
+          <div class="relative h-8 mt-2" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
             <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-200"></div>
             <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
-            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-0 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-amber-500 text-white text-[10px] font-extrabold leading-none shadow-sm border border-amber-600 cursor-default no-wrap" style="left:${Math.min(94, Math.max(6, avgMarkerLeft))}%;">평단</button>
-            <div class="absolute top-[18px] w-0.5 h-[10px] bg-amber-500" style="left:calc(${avgMarkerLeft}% - 1px);"></div>` : ''}
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)} (평단 -15%)" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-rose-600 text-white text-[10px] font-extrabold leading-none shadow-sm border border-rose-700 cursor-default no-wrap z-10" style="left:${Math.min(92, Math.max(8, triggerMarkerLeft))}%;">더블링</button>` : ''}
-            ${calc.currentPrice > 0 ? `<div class="absolute bottom-[18px] w-0.5 h-[10px] bg-blue-700" style="left:calc(${markerLeft}% - 1px);"></div>
-            <button type="button" title="현재가 ${fmtUsd(calc.currentPrice)} · 괴리율 ${divergenceText}" class="absolute bottom-0 -translate-x-1/2 px-1.5 h-[18px] rounded-full bg-blue-700 text-white text-[10px] font-extrabold leading-none shadow-sm border border-blue-800 cursor-default no-wrap" style="left:${Math.min(94, Math.max(6, markerLeft))}%;">현재</button>` : ''}
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-600 border-2 border-white shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
+            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
+            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-700 border-2 border-white shadow cursor-default z-10" style="left:${markerLeft}%;"></button>` : ''}
           </div>
-          <div class="flex items-center justify-between text-[11px] font-extrabold tabular-nums -mt-0.5 mb-1.5">
-            <span class="no-wrap"><span class="text-slate-500" title="외곽 하단">${strat.outerBoxLow}</span><span class="text-slate-300"> · </span><span class="text-blue-700" title="실전 하단">${strat.practicalBoxLow}</span></span>
-            <span class="no-wrap"><span class="text-blue-700" title="실전 상단">${strat.practicalBoxHigh}</span><span class="text-slate-300"> · </span><span class="text-slate-500" title="외곽 상단">${strat.outerBoxHigh}</span></span>
+          <div class="relative h-5 text-[11px] font-bold tabular-nums">
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;">더블링 ${fmtUsd(d.triggerPrice)}</span>` : ''}
+            ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;">평단 ${fmtUsd(p.avgPrice)}</span>` : ''}
+            ${calc.currentPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-blue-800" style="left:${Math.min(88, Math.max(12, markerLeft))}%;">현재 ${fmtUsd(calc.currentPrice)}</span>` : ''}
           </div>
-          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold tabular-nums">
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500"></span>평단 ${p.avgPrice > 0 ? fmtUsd(p.avgPrice) : '-'}</span>
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800"><span class="w-2 h-2 rounded-full bg-blue-700"></span>현재가 ${calc.currentPrice > 0 ? fmtUsd(calc.currentPrice) : '-'}</span>
-            <span class="inline-flex items-center px-2 py-1 rounded-lg border ${divergenceCls}">괴리율 ${divergenceText}</span>
-            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800"><span class="w-2 h-2 rounded-full bg-rose-600"></span>더블링 ${d.triggerPrice > 0 ? fmtUsd(d.triggerPrice) : '-'}</span>
+          <div class="relative h-5 text-[11px] font-extrabold tabular-nums">
+            <span class="absolute left-0 no-wrap text-slate-500" title="외곽 하단">${strat.outerBoxLow}</span>
+            <span class="absolute -translate-x-1/2 no-wrap text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">${strat.practicalBoxLow}</span>
+            <span class="absolute -translate-x-1/2 no-wrap text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">${strat.practicalBoxHigh}</span>
+            <span class="absolute right-0 no-wrap text-slate-500" title="외곽 상단">${strat.outerBoxHigh}</span>
           </div>
           ${d.outerBroken ? `<div class="mt-2 text-[11px] font-extrabold text-rose-700">외곽 박스 하단 이탈 마감 · 더블링 잠금 (1.0 매수는 계속)</div>` : ''}
           ${d.outerBreakout ? `<div class="mt-2 text-[11px] font-extrabold text-indigo-700">외곽 박스 상단 돌파 마감 · 박스 재설정 검토</div>` : ''}
