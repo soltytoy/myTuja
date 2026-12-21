@@ -1945,7 +1945,7 @@
 
       // --- 더블링 카드 ---
       document.getElementById('doublingSubtitle').textContent =
-        `외곽 ${strat.outerBoxLow}~${strat.outerBoxHigh} · 실전 ${strat.practicalBoxLow}~${strat.practicalBoxHigh}` +
+        `외곽 $${strat.outerBoxLow}~$${strat.outerBoxHigh} · 실전 $${strat.practicalBoxLow}~$${strat.practicalBoxHigh}` +
         (calc.currentPrice > 0 ? ` · 현재가 ${fmtUsd(calc.currentPrice)}` : ' · 현재가 입력 필요');
 
       const clampPct = v => v === null ? 0 : Math.min(100, Math.max(0, v));
@@ -1984,13 +1984,13 @@
             class="w-16 h-8 px-1.5 rounded-lg border border-slate-300 bg-white text-center font-extrabold text-slate-800 tabular-nums outline-none focus:border-blue-600" />
         </label>`;
 
-      const boxSituationText = (() => {
-        if (calc.currentPrice <= 0) return '현재가가 없어 박스 위치를 판단할 수 없어요. 조회 버튼으로 시세를 가져오세요.';
-        const parts = [`현재가 ${fmtUsd(calc.currentPrice)}는 실전 박스(${strat.practicalBoxLow}~${strat.practicalBoxHigh})의 ${posText(d.practicalPos)} 지점, ${zoneLabel}이에요.`];
+      const boxSituationHtml = (() => {
+        if (calc.currentPrice <= 0) return '현재가가 없어 박스 위치를 판단할 수 없어요.<br>조회 버튼으로 시세를 가져오세요.';
+        const parts = [`현재가 ${fmtUsd(calc.currentPrice)}는 실전 박스($${strat.practicalBoxLow}~$${strat.practicalBoxHigh})의 ${posText(d.practicalPos)} 지점, ${zoneLabel}이에요.`];
         if (p.avgPrice > 0) parts.push(`평단 ${fmtUsd(p.avgPrice)} 대비 괴리율 ${divergenceText}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}까지 ${calc.currentPrice > d.triggerPrice ? fmtUsd(calc.currentPrice - d.triggerPrice) + ' 남았어요.' : '도달했어요.'}`);
         if (d.outerBroken) parts.push('최근 종가가 외곽 하단 아래로 마감해 더블링은 잠금 상태예요.');
         else if (d.outerBreakout) parts.push('최근 종가가 외곽 상단을 돌파해 박스 재설정 검토가 필요해요.');
-        return parts.join(' ');
+        return parts.join('<br>');
       })();
 
       let statusHtml;
@@ -2033,16 +2033,16 @@
             ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-700 border-2 border-white shadow cursor-default z-10" style="left:${markerLeft}%;"></button>` : ''}
           </div>
           <div class="relative h-5 text-[11px] font-bold tabular-nums">
-            <span class="absolute left-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">${strat.outerBoxLow}</span>
-            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">${strat.practicalBoxLow}</span>
+            <span class="absolute left-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">$${strat.outerBoxLow}</span>
+            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">$${strat.practicalBoxLow}</span>
             ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;">더블링 ${fmtUsd(d.triggerPrice)}</span>` : ''}
             ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;">평단 ${fmtUsd(p.avgPrice)}</span>` : ''}
-            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">${strat.practicalBoxHigh}</span>
-            <span class="absolute right-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">${strat.outerBoxHigh}</span>
+            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
+            <span class="absolute right-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
           </div>
           ${d.outerBroken ? `<div class="mt-2 text-[11px] font-extrabold text-rose-700">외곽 박스 하단 이탈 마감 · 더블링 잠금 (1.0 매수는 계속)</div>` : ''}
           ${d.outerBreakout ? `<div class="mt-2 text-[11px] font-extrabold text-indigo-700">외곽 박스 상단 돌파 마감 · 박스 재설정 검토</div>` : ''}
-          <div class="mt-2 text-[11px] leading-relaxed text-slate-600">${boxSituationText}</div>
+          <div class="mt-2 text-[11px] leading-relaxed text-slate-600">${boxSituationHtml}</div>
         </div>
         <div class="rounded-xl bg-white border border-slate-200 p-3">
           ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동가 ${fmtUsd(d.triggerPrice)}`)}
