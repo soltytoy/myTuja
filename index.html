@@ -822,7 +822,7 @@
               표시
             </button>
           </div>
-          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스 자동분석용 일봉, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
+          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스판정용 일봉, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
         </div>
 
         <div id="apiTestResult" class="hidden rounded-xl p-3 text-xs font-bold"></div>
@@ -950,47 +950,53 @@
       };
     }
 
-    // --- 자동 박스 분석 ---
-    // 실전 박스: 최근 180거래일 종가의 15% ZigZag 스윙 고·저점 중앙값.
-    // 스윙이 부족하거나 흩어져 있으면 최근 120거래일 종가 분위수로 대체한다.
-    // 외곽 박스: 최근 260거래일 장중 고·저가의 극단 분위수(0.5% / 99.5%).
-    // 미완성 당일 봉은 제외하고, 새 거래일이 생길 때만 값을 다시 산정한다.
-    function boxQuantile(values, q) {
-      const sorted = values.filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
-      if (!sorted.length) return NaN;
-      const pos = (sorted.length - 1) * Math.min(1, Math.max(0, q));
-      const base = Math.floor(pos);
-      const rest = pos - base;
-      return sorted[base + 1] === undefined ? sorted[base] : sorted[base] + rest * (sorted[base + 1] - sorted[base]);
-    }
-
-    function boxMedian(values) {
-      return boxQuantile(values, 0.5);
-    }
-
+    // --- 자동 박스 분석: 원래 박스권 판단 기준 ---
+    // 기간을 정해 전체 이력을 평균내지 않는다. 일봉 종가에서 ±15% 이상 방향이 꺾일 때만
+    // ZigZag 변곡점으로 확정하고, 가장 최근 확정 변곡점 4개(고점 2개·저점 2개)만 본다.
+    // 상단끼리·하단끼리 편차가 각각 10% 이내이고 H/L 진폭이 25% 이상일 때만 박스권 성립.
+    // 실전 박스 H/L은 두 고점·두 저점의 평균이며, 외곽 하단은 L×0.90(하향 이탈 시 해제·잠금),
+    // 외곽 상단은 H×1.10이다. 미완성 당일 봉은 제외한다.
     function findBoxSwingPivots(bars, threshold = 0.15) {
       const pivots = [];
       if (!bars.length) return pivots;
-      let mode = null;
+      let mode = null; // 'up': 고점 후보 추적, 'down': 저점 후보 추적
       let candidateLow = { index: 0, date: bars[0].date, price: bars[0].close };
       let candidateHigh = { index: 0, date: bars[0].date, price: bars[0].close };
       bars.forEach((bar, index) => {
+        if (mode === null) {
+          if (bar.close < candidateLow.price) candidateLow = { index, date: bar.date, price: bar.close };
+          if (bar.close > candidateHigh.price) candidateHigh = { index, date: bar.date, price: bar.close };
+          if (bar.close >= candidateLow.price * (1 + threshold)) {
+            pivots.push({ ...candidateLow, type: 'low' });
+            mode = 'up';
+            candidateHigh = { index, date: bar.date, price: bar.close };
+          } else if (bar.close <= candidateHigh.price * (1 - threshold)) {
+            pivots.push({ ...candidateHigh, type: 'high' });
+            mode = 'down';
+            candidateLow = { index, date: bar.date, price: bar.close };
+          }
+          return;
+        }
+        if (mode === 'up') {
+          if (bar.close > candidateHigh.price) candidateHigh = { index, date: bar.date, price: bar.close };
+          if (bar.close <= candidateHigh.price * (1 - threshold)) {
+            pivots.push({ ...candidateHigh, type: 'high' });
+            mode = 'down';
+            candidateLow = { index, date: bar.date, price: bar.close };
+          }
+          return;
+        }
         if (bar.close < candidateLow.price) candidateLow = { index, date: bar.date, price: bar.close };
-        if (bar.close > candidateHigh.price) candidateHigh = { index, date: bar.date, price: bar.close };
-        if (mode !== 'up' && bar.close >= candidateLow.price * (1 + threshold)) {
+        if (bar.close >= candidateLow.price * (1 + threshold)) {
           pivots.push({ ...candidateLow, type: 'low' });
           mode = 'up';
           candidateHigh = { index, date: bar.date, price: bar.close };
-        } else if (mode !== 'down' && bar.close <= candidateHigh.price * (1 - threshold)) {
-          pivots.push({ ...candidateHigh, type: 'high' });
-          mode = 'down';
-          candidateLow = { index, date: bar.date, price: bar.close };
         }
       });
       return pivots;
     }
 
-    function analyzeAutoBoxBars(inputBars, previous = {}) {
+    function analyzeAutoBoxBars(inputBars) {
       const byDate = new Map();
       (Array.isArray(inputBars) ? inputBars : []).forEach(bar => {
         const normalized = {
@@ -1008,83 +1014,53 @@
         }
       });
       const bars = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-      if (bars.length < 80) return null;
-
-      const practicalBars = bars.slice(-180);
-      const pivots = findBoxSwingPivots(practicalBars, 0.15);
-      const swingLows = pivots.filter(p => p.type === 'low').slice(-3);
-      const swingHighs = pivots.filter(p => p.type === 'high').slice(-3);
-      const latestPivotIndex = pivots.length ? pivots[pivots.length - 1].index : -1;
-      const lowMedian = boxMedian(swingLows.map(p => p.price));
-      const highMedian = boxMedian(swingHighs.map(p => p.price));
-      const dispersionOk = group => group.length >= 2 &&
-        Math.max(...group.map(p => p.price)) / Math.min(...group.map(p => p.price)) <= 1.25;
-      const useSwing = swingLows.length >= 2 && swingHighs.length >= 2 &&
-        latestPivotIndex >= practicalBars.length - 90 &&
-        dispersionOk(swingLows) && dispersionOk(swingHighs) &&
-        Number.isFinite(lowMedian) && Number.isFinite(highMedian) && highMedian / lowMedian >= 1.18;
-
-      let practicalBoxLow;
-      let practicalBoxHigh;
-      let method;
-      if (useSwing) {
-        practicalBoxLow = lowMedian;
-        practicalBoxHigh = highMedian;
-        method = 'zigzag15';
-      } else {
-        const closes = bars.slice(-120).map(bar => bar.close);
-        practicalBoxLow = boxQuantile(closes, 0.125);
-        practicalBoxHigh = boxQuantile(closes, 0.875);
-        method = 'close-quantile';
-        if (!(practicalBoxHigh / practicalBoxLow >= 1.12)) {
-          const center = Math.sqrt(practicalBoxLow * practicalBoxHigh);
-          practicalBoxLow = center / Math.sqrt(1.12);
-          practicalBoxHigh = center * Math.sqrt(1.12);
-        }
-      }
-
-      const outerBars = bars.slice(-260);
-      let outerBoxLow = Math.min(boxQuantile(outerBars.map(bar => bar.low), 0.005), practicalBoxLow * 0.90);
-      let outerBoxHigh = Math.max(boxQuantile(outerBars.map(bar => bar.high), 0.995), practicalBoxHigh * 1.03);
-      outerBoxLow = Math.max(outerBoxLow, practicalBoxLow * 0.65);
-      outerBoxHigh = Math.min(outerBoxHigh, practicalBoxHigh * 1.35);
-      if (outerBoxLow >= practicalBoxLow) outerBoxLow = practicalBoxLow * 0.90;
-      if (outerBoxHigh <= practicalBoxHigh) outerBoxHigh = practicalBoxHigh * 1.03;
-
-      const roundHalf = v => Math.round(v * 2) / 2;
-      let result = {
-        outerBoxLow: Math.floor(outerBoxLow * 2) / 2,
-        outerBoxHigh: Math.ceil(outerBoxHigh * 2) / 2,
-        practicalBoxLow: roundHalf(practicalBoxLow),
-        practicalBoxHigh: roundHalf(practicalBoxHigh),
-        asOf: bars[bars.length - 1].date,
+      if (!bars.length) return null;
+      const asOf = bars[bars.length - 1].date;
+      const pivots = findBoxSwingPivots(bars, 0.15);
+      const recentPivots = pivots.slice(-4);
+      const base = {
+        asOf,
         bars: bars.length,
-        method,
-        swingLows: swingLows.length,
-        swingHighs: swingHighs.length
+        method: 'zigzag15-recent4',
+        pivots: recentPivots.map(({ date, type, price }) => ({ date, type, price: Number(price.toFixed(2)) }))
       };
-
-      // 첫 자동 산정은 분석값을 그대로 쓰고, 이후에는 새 거래일마다 최대 4%씩만 움직여
-      // 하루짜리 급등락에 박스 전체가 흔들리지 않게 한다.
-      const prev = previous || {};
-      if (prev.asOf && result.asOf > prev.asOf &&
-          [prev.outerBoxLow, prev.outerBoxHigh, prev.practicalBoxLow, prev.practicalBoxHigh].every(v => Number(v) > 0)) {
-        const elapsedBars = Math.max(1, bars.filter(bar => bar.date > prev.asOf).length);
-        const maxMove = Math.min(0.20, Math.pow(1.04, elapsedBars) - 1);
-        const clampMove = (next, old) => Math.min(old * (1 + maxMove), Math.max(old * (1 - maxMove), next));
-        result = {
-          ...result,
-          outerBoxLow: Math.floor(clampMove(result.outerBoxLow, Number(prev.outerBoxLow)) * 2) / 2,
-          outerBoxHigh: Math.ceil(clampMove(result.outerBoxHigh, Number(prev.outerBoxHigh)) * 2) / 2,
-          practicalBoxLow: roundHalf(clampMove(result.practicalBoxLow, Number(prev.practicalBoxLow))),
-          practicalBoxHigh: roundHalf(clampMove(result.practicalBoxHigh, Number(prev.practicalBoxHigh)))
-        };
+      const lows = recentPivots.filter(p => p.type === 'low');
+      const highs = recentPivots.filter(p => p.type === 'high');
+      if (recentPivots.length < 4 || lows.length !== 2 || highs.length !== 2) {
+        return { ...base, established: false, reason: 'insufficient-pivots', swingLows: lows.length, swingHighs: highs.length };
       }
 
-      if (!(result.outerBoxLow > 0 && result.outerBoxLow < result.practicalBoxLow &&
-            result.practicalBoxLow < result.practicalBoxHigh &&
-            result.practicalBoxHigh < result.outerBoxHigh)) return null;
-      return result;
+      const practicalBoxLowRaw = (lows[0].price + lows[1].price) / 2;
+      const practicalBoxHighRaw = (highs[0].price + highs[1].price) / 2;
+      const lowDeviationPct = (Math.max(lows[0].price, lows[1].price) / Math.min(lows[0].price, lows[1].price) - 1) * 100;
+      const highDeviationPct = (Math.max(highs[0].price, highs[1].price) / Math.min(highs[0].price, highs[1].price) - 1) * 100;
+      const amplitudePct = (practicalBoxHighRaw / practicalBoxLowRaw - 1) * 100;
+      const latestClose = bars[bars.length - 1].close;
+      const broken = latestClose < practicalBoxLowRaw * 0.90;
+      const breakout = latestClose > practicalBoxHighRaw * 1.10;
+      const deviationOk = lowDeviationPct <= 10 && highDeviationPct <= 10;
+      const amplitudeOk = amplitudePct >= 25;
+      const established = deviationOk && amplitudeOk && !broken;
+      const reason = broken ? 'broken-low'
+        : (!deviationOk && !amplitudeOk ? 'deviation-amplitude'
+          : (!deviationOk ? 'deviation' : (!amplitudeOk ? 'amplitude' : 'established')));
+      const round1 = v => Math.round(v * 10) / 10;
+      return {
+        ...base,
+        established,
+        reason,
+        broken,
+        breakout,
+        lowDeviationPct: Number(lowDeviationPct.toFixed(2)),
+        highDeviationPct: Number(highDeviationPct.toFixed(2)),
+        amplitudePct: Number(amplitudePct.toFixed(2)),
+        swingLows: lows.length,
+        swingHighs: highs.length,
+        outerBoxLow: round1(practicalBoxLowRaw * 0.90),
+        outerBoxHigh: round1(practicalBoxHighRaw * 1.10),
+        practicalBoxLow: round1(practicalBoxLowRaw),
+        practicalBoxHigh: round1(practicalBoxHighRaw)
+      };
     }
 
     function getInitialState() {
@@ -1730,6 +1706,8 @@
       const outerPos = boxPos(currentPrice, strat.outerBoxLow, strat.outerBoxHigh);
       const outerBroken = prevClose > 0 && prevClose < strat.outerBoxLow;
       const outerBreakout = prevClose > 0 && prevClose > strat.outerBoxHigh;
+      const boxEstablished = !!(strat.boxAuto && strat.boxAuto.method === 'zigzag15-recent4' && strat.boxAuto.established);
+      const boxGate = boxEstablished && !outerBroken;
 
       // 더블링: 현재가 ≤ 평단×0.85 이고, 더블링 후 잔액 ≥ 원금의 50%
       const triggerPrice = Number((p.avgPrice * 0.85).toFixed(2));
@@ -1744,7 +1722,7 @@
       const suggestedQty = Math.min(formulaQty, p.totalQty, maxQtyByCash);
       // ②는 잔액 조건만 본다: 50% 하한을 지키며 1주라도 살 수 있으면 PASS
       const cashGate = maxQtyByCash > 0;
-      const eligible = priceGate && cashGate && !outerBroken && suggestedQty > 0;
+      const eligible = priceGate && cashGate && boxGate && suggestedQty > 0;
       const spend = suggestedQty * currentPrice;
       const newAvg = (p.totalQty + suggestedQty) > 0
         ? (p.totalCost + spend) / (p.totalQty + suggestedQty) : 0;
@@ -1758,7 +1736,7 @@
           sell10, sell12, selectedSell, takeProfitPct: strat.takeProfitPct
         },
         doubling: {
-          practicalPos, outerPos, outerBroken, outerBreakout,
+          practicalPos, outerPos, outerBroken, outerBreakout, boxEstablished, boxGate,
           triggerPrice, priceGate, cashGate, eligible,
           formulaQty, maxQtyByCash, suggestedQty, spend,
           newAvg, cashAfter, cashAfterPct,
@@ -2093,9 +2071,12 @@
       document.getElementById('v1Body').innerHTML = v1Html;
 
       // --- 더블링 카드 ---
+      const boxAutoCurrent = strat.boxAuto && strat.boxAuto.method === 'zigzag15-recent4' ? strat.boxAuto : null;
       document.getElementById('doublingSubtitle').textContent =
         `외곽 $${strat.outerBoxLow}~$${strat.outerBoxHigh} · 실전 $${strat.practicalBoxLow}~$${strat.practicalBoxHigh}` +
-        (strat.boxAuto && strat.boxAuto.asOf ? ` · 자동분석 ${String(strat.boxAuto.asOf).slice(5)}` : ' · 자동분석 대기') +
+        (boxAutoCurrent && boxAutoCurrent.asOf
+          ? ` · 박스${boxAutoCurrent.established ? '성립' : '미성립'} ${String(boxAutoCurrent.asOf).slice(5)}`
+          : ' · 박스판정 대기') +
         (calc.currentPrice > 0 ? ` · 현재가 ${fmtUsd(calc.currentPrice)}` : ' · 현재가 입력 필요');
 
       const clampPct = v => v === null ? 0 : Math.min(100, Math.max(0, v));
@@ -2131,16 +2112,28 @@
       const boxSituationHtml = (() => {
         const bullet = text => `<li class="flex items-start gap-1.5"><span aria-hidden="true" class="shrink-0 font-extrabold text-blue-600">•</span><span>${text}</span></li>`;
         const autoError = autoBoxErrors.get(tickerObj.id);
-        const autoBullet = (strat.boxAuto && strat.boxAuto.asOf)
-          ? `상하단은 최근 ${strat.boxAuto.bars || 260}거래일 일봉을 자동 분석한 값이에요. 기준일은 ${strat.boxAuto.asOf}예요.`
+        const pivotText = boxAutoCurrent && Array.isArray(boxAutoCurrent.pivots) && boxAutoCurrent.pivots.length
+          ? boxAutoCurrent.pivots.map(pivot => `${pivot.type === 'high' ? '고' : '저'} ${fmtUsd(pivot.price)}(${String(pivot.date).slice(5)})`).join(' → ')
+          : '';
+        const reasonText = {
+          'insufficient-pivots': '확정 변곡점이 4개 미만이에요.',
+          deviation: '상단 또는 하단 편차가 10%를 넘어요.',
+          amplitude: '상·하단 진폭이 25% 미만이에요.',
+          'deviation-amplitude': '상·하단 편차와 진폭 기준을 충족하지 못해요.',
+          'broken-low': '최근 종가가 박스 하단 L보다 10% 이상 아래로 이탈했어요.'
+        }[boxAutoCurrent && boxAutoCurrent.reason] || '';
+        const autoBullet = (boxAutoCurrent && boxAutoCurrent.asOf)
+          ? (boxAutoCurrent.reason === 'insufficient-pivots'
+            ? `박스권 미성립이에요. ${reasonText} 기준일은 ${boxAutoCurrent.asOf}예요.`
+            : `최근 확정 변곡점 4개만 사용해요: ${pivotText}. 상단 편차 ${Number(boxAutoCurrent.highDeviationPct).toFixed(1)}%, 하단 편차 ${Number(boxAutoCurrent.lowDeviationPct).toFixed(1)}%, 진폭 ${Number(boxAutoCurrent.amplitudePct).toFixed(1)}%라 박스권 ${boxAutoCurrent.established ? '성립' : '미성립'}이에요.${boxAutoCurrent.established ? '' : ` ${reasonText}`} 기준일은 ${boxAutoCurrent.asOf}예요.`)
           : (autoError
-            ? '상하단 자동 분석에 실패해 기존값을 유지하고 있어요. 시세 API 설정을 확인해 주세요.'
-            : '상하단 자동 분석을 기다리고 있어요. 시세 조회 후 일봉 기준으로 갱신돼요.');
+            ? '박스권 판정에 실패해 기존값을 유지하고 있어요. 시세 API 설정을 확인해 주세요.'
+            : '박스권 판정을 기다리고 있어요. 시세 조회 후 최근 확정 변곡점 4개로 갱신돼요.');
         if (calc.currentPrice <= 0) return ['현재가가 없어 박스 위치를 판단할 수 없어요.', '조회 버튼으로 시세를 가져오세요.', autoBullet].map(bullet).join('');
         const parts = [`현재가 ${fmtUsd(calc.currentPrice)}는 실전 박스($${strat.practicalBoxLow}~$${strat.practicalBoxHigh})의 ${posText(d.practicalPos)} 지점, ${zoneLabel}이에요.`];
         if (p.avgPrice > 0) parts.push(`평단 ${fmtUsd(p.avgPrice)} 대비 괴리율 ${divergenceText}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}까지 ${calc.currentPrice > d.triggerPrice ? fmtUsd(calc.currentPrice - d.triggerPrice) + ' 남았어요.' : '도달했어요.'}`);
-        if (d.outerBroken) parts.push('최근 종가가 외곽 하단 아래로 마감해 더블링은 잠금 상태예요.');
-        else if (d.outerBreakout) parts.push('최근 종가가 외곽 상단을 돌파해 박스 재설정 검토가 필요해요.');
+        if (d.outerBroken) parts.push('최근 종가가 박스 하단 L보다 10% 이상 아래로 마감해 박스권이 해제되고 더블링은 잠금 상태예요.');
+        else if (d.outerBreakout) parts.push('최근 종가가 박스 상단 H보다 10% 이상 위로 마감해 새 변곡점 형성을 확인해야 해요.');
         parts.push(autoBullet);
         return parts.map(bullet).join('');
       })();
@@ -2160,7 +2153,8 @@
         const reasons = [];
         if (!d.priceGate) reasons.push(`현재가가 발동가 ${fmtUsd(d.triggerPrice)}보다 높음`);
         if (!d.cashGate) reasons.push('잔액 50% 하한 때문에 추가 매수 여력 없음');
-        if (d.outerBroken) reasons.push(`최근 종가 ${fmtUsd(calc.prevClose)}가 외곽 하단 ${fmtUsd(strat.outerBoxLow)} 아래로 마감해 잠금`);
+        if (!d.boxEstablished) reasons.push('최근 4개 변곡점 기준 박스권 미성립');
+        if (d.outerBroken) reasons.push(`최근 종가 ${fmtUsd(calc.prevClose)}가 박스 하단 -10%선 ${fmtUsd(strat.outerBoxLow)} 아래로 마감해 해제·잠금`);
         statusHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">더블링 대기: ${reasons.join(' · ') || '조건 확인 필요'}</div>`;
       }
 
@@ -2193,15 +2187,15 @@
             <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
             <span class="absolute right-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
           </div>
-          ${d.outerBroken ? `<div class="mt-3 text-[11px] font-extrabold text-rose-700">외곽 박스 하단 이탈 마감 · 더블링 잠금 (1.0 매수는 계속)</div>` : ''}
-          ${d.outerBreakout ? `<div class="mt-3 text-[11px] font-extrabold text-indigo-700">외곽 박스 상단 돌파 마감 · 박스 재설정 검토</div>` : ''}
+          ${d.outerBroken ? `<div class="mt-3 text-[11px] font-extrabold text-rose-700">박스 하단 -10% 이탈 마감 · 박스 해제·더블링 잠금 (1.0 매수는 계속)</div>` : ''}
+          ${d.outerBreakout ? `<div class="mt-3 text-[11px] font-extrabold text-indigo-700">박스 상단 +10% 이탈 마감 · 새 변곡점 형성 확인</div>` : ''}
           </div>
           <ul class="space-y-1 text-[11px] leading-relaxed text-slate-600">${boxSituationHtml}</ul>
         </div>
         <div class="rounded-xl bg-white border border-slate-200 p-3">
           ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동가 ${fmtUsd(d.triggerPrice)}`)}
           ${gateRow(d.cashGate, '② 더블링 후 잔액 ≥ 50%', d.suggestedQty > 0 ? `${d.cashAfterPct.toFixed(1)}%` : `현재 ${p.cashPct.toFixed(1)}%`)}
-          ${gateRow(!d.outerBroken, '③ 외곽 박스 이탈 아님', calc.prevClose > 0 ? `최근종가 ${fmtUsd(calc.prevClose)}` : '최근종가 필요')}
+          ${gateRow(d.boxGate, '③ 박스권 성립·하단 이탈 아님', boxAutoCurrent ? (d.boxEstablished ? `최근종가 ${fmtUsd(calc.prevClose)}` : '미성립') : '판정 대기')}
           <div class="flex items-center justify-between gap-2 py-1.5 text-[11px] text-slate-500">
             <span>수량 산정: 공식 ${d.formulaQty}주 · 1:1 상한 ${p.totalQty}주 · 잔액 상한 ${d.maxQtyByCash}주 중 최소</span>
             <span class="no-wrap font-bold text-slate-700">${d.suggestedQty}주</span>
@@ -2623,7 +2617,7 @@
       let text = '';
 
       if (ver === 'doubling') {
-        text = `[${cfg.ticker} 박스권 더블링 판정 | 외곽 $${calc.strat.outerBoxLow}~$${calc.strat.outerBoxHigh} · 실전 $${calc.strat.practicalBoxLow}~$${calc.strat.practicalBoxHigh}${calc.strat.boxAuto && calc.strat.boxAuto.asOf ? ` · 자동분석 ${calc.strat.boxAuto.asOf}` : ''}]\n` +
+        text = `[${cfg.ticker} 박스권 더블링 판정 | 외곽 $${calc.strat.outerBoxLow}~$${calc.strat.outerBoxHigh} · 실전 $${calc.strat.practicalBoxLow}~$${calc.strat.practicalBoxHigh}${calc.strat.boxAuto && calc.strat.boxAuto.method === 'zigzag15-recent4' && calc.strat.boxAuto.asOf ? ` · 박스${calc.strat.boxAuto.established ? '성립' : '미성립'} ${calc.strat.boxAuto.asOf}` : ''}]\n` +
                `- 현재가: $${calc.currentPrice.toFixed(2)} / 발동가(평단-15%): $${d.triggerPrice.toFixed(2)} / 조건① ${d.priceGate ? 'PASS' : 'FAIL'}\n` +
                `- 잔액 조건② ${d.cashGate ? 'PASS' : 'FAIL'} / 외곽 이탈 잠금 ${d.outerBroken ? 'ON' : 'OFF'}\n` +
                (d.eligible
@@ -2729,11 +2723,11 @@
         if (prov === 'finnhub') {
           keyInput.placeholder = 'Finnhub API Key 입력 (예: cxxxxxxxxxxxxx)';
           helpLink.href = 'https://finnhub.io/register';
-          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 정규장·프리마켓·애프터마켓(시간외) 실시간 현재가와 가장 최근 정규장 종가와 박스 자동분석용 일봉 조회를 지원합니다.';
+          desc.textContent = 'Finnhub 무료 키는 분당 60회 호출 및 미국주식 정규장·프리마켓·애프터마켓(시간외) 실시간 현재가와 가장 최근 정규장 종가와 박스판정용 일봉 조회를 지원합니다.';
         } else {
           keyInput.placeholder = 'Twelve Data API Key 입력';
           helpLink.href = 'https://twelvedata.com/pricing';
-          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스 자동분석용 일봉, USD/KRW 환율을 지원합니다.';
+          desc.textContent = 'Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스판정용 일봉, USD/KRW 환율을 지원합니다.';
         }
         if (shouldFocus) keyInput.focus();
       }
@@ -2857,7 +2851,7 @@
 
     async function queryDailyBars(provider, key, ticker) {
       if (provider === 'twelvedata') {
-        const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ticker)}&interval=1day&outputsize=260&order=asc&apikey=${encodeURIComponent(key)}`);
+        const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ticker)}&interval=1day&outputsize=500&order=asc&apikey=${encodeURIComponent(key)}`);
         if (!res.ok) throw new Error(`일봉 조회 HTTP ${res.status}`);
         const data = await res.json();
         if (!data || data.status === 'error' || !Array.isArray(data.values)) {
@@ -2873,7 +2867,7 @@
       }
       if (provider === 'finnhub') {
         const to = Math.floor(Date.now() / 1000) + 86400;
-        const from = to - 430 * 86400;
+        const from = to - 800 * 86400;
         const res = await fetch(`https://finnhub.io/api/v1/stock/candle?symbol=${encodeURIComponent(ticker)}&resolution=D&from=${from}&to=${to}&token=${encodeURIComponent(key)}`);
         if (!res.ok) throw new Error(`일봉 조회 HTTP ${res.status}`);
         const data = await res.json();
@@ -2893,43 +2887,55 @@
       if (!tickerObj || state.api.provider === 'none' || !state.api.key) return { status: 'unavailable' };
       const cfg = tickerObj.config;
       const expectedAsOf = expectedLatestCompletedBarDate();
-      if (cfg.boxAuto && cfg.boxAuto.asOf >= expectedAsOf) {
+      const methodCurrent = cfg.boxAuto && cfg.boxAuto.method === 'zigzag15-recent4';
+      if (methodCurrent && cfg.boxAuto.asOf >= expectedAsOf) {
         autoBoxErrors.delete(tickerObj.id);
         return { status: 'cached', asOf: cfg.boxAuto.asOf };
       }
       const checkedAt = Date.parse(cfg.boxAutoCheckedAt || '');
       const throttleMs = force ? 5 * 60 * 1000 : 55 * 60 * 1000;
-      if (Number.isFinite(checkedAt) && Date.now() - checkedAt < throttleMs) return { status: 'waiting' };
+      if (methodCurrent && Number.isFinite(checkedAt) && Date.now() - checkedAt < throttleMs) return { status: 'waiting' };
       if (autoBoxInFlight.has(tickerObj.id)) return { status: 'waiting' };
 
       autoBoxInFlight.add(tickerObj.id);
       cfg.boxAutoCheckedAt = new Date().toISOString();
       try {
         const bars = filterCompletedDailyBars(await queryDailyBars(state.api.provider, state.api.key, cfg.ticker));
-        const previous = { ...getStrategyConfig(cfg), asOf: cfg.boxAuto && cfg.boxAuto.asOf };
-        const result = analyzeAutoBoxBars(bars, previous);
-        if (!result) throw new Error('자동 분석에 필요한 일봉이 부족합니다.');
-        if (cfg.boxAuto && cfg.boxAuto.asOf && result.asOf <= cfg.boxAuto.asOf) {
+        const result = analyzeAutoBoxBars(bars);
+        if (!result) throw new Error('박스권 판정에 필요한 일봉이 부족합니다.');
+        if (methodCurrent && cfg.boxAuto.asOf && result.asOf <= cfg.boxAuto.asOf) {
           autoBoxErrors.delete(tickerObj.id);
           return { status: 'current', asOf: result.asOf };
         }
-        const changed = ['outerBoxLow', 'outerBoxHigh', 'practicalBoxLow', 'practicalBoxHigh']
+        const hasValues = ['outerBoxLow', 'outerBoxHigh', 'practicalBoxLow', 'practicalBoxHigh']
+          .every(field => Number.isFinite(result[field]));
+        const changed = hasValues && ['outerBoxLow', 'outerBoxHigh', 'practicalBoxLow', 'practicalBoxHigh']
           .some(field => Number(cfg[field]) !== result[field]);
-        cfg.outerBoxLow = result.outerBoxLow;
-        cfg.outerBoxHigh = result.outerBoxHigh;
-        cfg.practicalBoxLow = result.practicalBoxLow;
-        cfg.practicalBoxHigh = result.practicalBoxHigh;
+        if (hasValues) {
+          cfg.outerBoxLow = result.outerBoxLow;
+          cfg.outerBoxHigh = result.outerBoxHigh;
+          cfg.practicalBoxLow = result.practicalBoxLow;
+          cfg.practicalBoxHigh = result.practicalBoxHigh;
+        }
         cfg.boxAuto = {
           asOf: result.asOf,
           bars: result.bars,
           method: result.method,
+          established: result.established,
+          reason: result.reason,
+          broken: !!result.broken,
+          breakout: !!result.breakout,
+          lowDeviationPct: result.lowDeviationPct,
+          highDeviationPct: result.highDeviationPct,
+          amplitudePct: result.amplitudePct,
+          pivots: result.pivots,
           swingLows: result.swingLows,
           swingHighs: result.swingHighs,
           source: state.api.provider,
           updatedAt: new Date().toISOString()
         };
         autoBoxErrors.delete(tickerObj.id);
-        return { status: 'updated', changed, asOf: result.asOf };
+        return { status: 'updated', changed, established: result.established, asOf: result.asOf };
       } catch (e) {
         autoBoxErrors.set(tickerObj.id, e.message || String(e));
         return { status: 'failed', message: e.message || String(e) };
@@ -3055,8 +3061,8 @@
         if (notify) {
           const prevMsg = quote.prevClose !== null ? ` / 최근종가 ${fmtUsd(quote.prevClose)}` : '';
           const boxMsg = boxResult.status === 'updated'
-            ? ` / 박스 자동분석 ${boxResult.asOf}`
-            : (boxResult.status === 'failed' ? ' / 박스 자동분석 실패, 기존값 유지' : '');
+            ? ` / 박스${boxResult.established ? '성립' : '미성립'} ${boxResult.asOf}`
+            : (boxResult.status === 'failed' ? ' / 박스판정 실패, 기존값 유지' : '');
           showToast(`${tickerObj.config.ticker} 현재가 ${fmtUsd(quote.price)}${prevMsg} 반영 완료${boxMsg}`);
         }
       } catch (e) {
@@ -3087,7 +3093,7 @@
       saveState();
       renderAll();
       if (notify) {
-        const boxMsg = boxUpdated ? ` 박스 자동분석 ${boxUpdated}종목 갱신.` : (boxFailed ? ' 박스 자동분석 실패 종목은 기존값을 유지했습니다.' : '');
+        const boxMsg = boxUpdated ? ` 박스판정 ${boxUpdated}종목 갱신.` : (boxFailed ? ' 박스판정 실패 종목은 기존값을 유지했습니다.' : '');
         showToast(`전 종목 실시간 시세(프리마켓·애프터마켓 포함), 최근 종가 및 환율이 업데이트되었습니다.${boxMsg}`);
       }
     }
