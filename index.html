@@ -1092,6 +1092,7 @@
     let fbAuth = null;
     let fbDb = null;
     let currentUser = null;
+    let authStateVersion = 0;
     let unsubscribeSnapshot = null;
     let isApplyingRemote = false;
     let cloudSaveTimer = null;
@@ -1220,8 +1221,22 @@
       }
     }
 
+    function notifyParentAuthState(loggedIn) {
+      if (window.parent === window) return;
+      const version = ++authStateVersion;
+      const send = () => {
+        if (version === authStateVersion) {
+          window.parent.postMessage({ type: 'mytuja-auth-state', loggedIn: !!loggedIn }, '*');
+        }
+      };
+      send();
+      setTimeout(send, 500);
+      setTimeout(send, 1500);
+    }
+
     function initFirebase() {
       if (!isFirebaseConfigured()) {
+        notifyParentAuthState(false);
         setCloudStatus('local', 'Firebase 키 미설정');
         document.getElementById('authHeaderBtnText').textContent = '클라우드 미연결';
         return;
@@ -1234,6 +1249,7 @@
 
         onAuthStateChanged(fbAuth, async (user) => {
           currentUser = user;
+          notifyParentAuthState(!!user);
           if (unsubscribeSnapshot) {
             unsubscribeSnapshot();
             unsubscribeSnapshot = null;
@@ -1308,6 +1324,7 @@
         });
       } catch (e) {
         console.error('Firebase 초기화 실패:', e);
+        notifyParentAuthState(false);
         setCloudStatus('error', 'Firebase 설정 오류');
       }
     }
@@ -2168,9 +2185,9 @@
               <span>현재-평단 괴리율 <strong class="${divergencePct === null ? 'text-slate-500' : divergencePct < 0 ? 'text-blue-700' : 'text-rose-600'}">${divergenceText}</strong></span>
             </span>
           </div>
-          <div class="mt-4 mb-4">
-          <div class="relative h-5 text-[11px] font-bold tabular-nums">
-            ${calc.currentPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-blue-800" style="left:${Math.min(88, Math.max(12, markerLeft))}%;">현재 ${fmtUsd(calc.currentPrice)}</span>` : ''}
+          <div class="mt-4 mb-0">
+          <div class="relative h-9 text-[11px] font-bold tabular-nums">
+            ${calc.currentPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-blue-800" style="left:${Math.min(88, Math.max(12, markerLeft))}%;"><span>현재</span><span>${fmtUsd(calc.currentPrice)}</span></span>` : ''}
           </div>
           <div class="relative h-8" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
             <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-200"></div>
@@ -2182,15 +2199,17 @@
           <div class="relative h-5 text-[11px] font-bold tabular-nums">
             <span class="absolute left-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">$${strat.outerBoxLow}</span>
             <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">$${strat.practicalBoxLow}</span>
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;">더블링 ${fmtUsd(d.triggerPrice)}</span>` : ''}
-            ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;">평단 ${fmtUsd(p.avgPrice)}</span>` : ''}
             <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
             <span class="absolute right-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
+          </div>
+          <div class="relative h-9 mt-1 text-[11px] font-bold tabular-nums">
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;"><span>더블링</span><span>${fmtUsd(d.triggerPrice)}</span></span>` : ''}
+            ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;"><span>평단</span><span>${fmtUsd(p.avgPrice)}</span></span>` : ''}
           </div>
           ${d.outerBroken ? `<div class="mt-3 text-[11px] font-extrabold text-rose-700">박스 하단 -10% 이탈 마감 · 박스 해제·더블링 잠금 (1.0 매수는 계속)</div>` : ''}
           ${d.outerBreakout ? `<div class="mt-3 text-[11px] font-extrabold text-indigo-700">박스 상단 +10% 이탈 마감 · 새 변곡점 형성 확인</div>` : ''}
           </div>
-          <ul class="space-y-1 text-[11px] leading-relaxed text-slate-600">${boxSituationHtml}</ul>
+          <ul class="mt-6 space-y-1 text-[11px] leading-relaxed text-slate-600">${boxSituationHtml}</ul>
         </div>
         <div class="rounded-xl bg-white border border-slate-200 p-3">
           ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동가 ${fmtUsd(d.triggerPrice)}`)}
