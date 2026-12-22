@@ -1084,6 +1084,7 @@
     let editingMemoTxId = null;
     let selectedModalProvider = state.api.provider || 'twelvedata';
     let selectedCycleFilter = 'ALL'; // 'ALL' 또는 사이클 번호(1, 2, ...)
+    let cycleFilterTouched = false; // 사용자가 직접 바꾸기 전에는 진행중 사이클을 기본 선택한다
     const autoBoxInFlight = new Set();
     const autoBoxErrors = new Map();
 
@@ -2011,8 +2012,12 @@
       if (!sel) return;
 
       const validValues = new Set(['ALL', ...cycles.map(c => String(c.cycle))]);
+      const currentCycle = [...cycles].reverse().find(c => c.status !== '완료') || cycles[cycles.length - 1];
+      if (!cycleFilterTouched && currentCycle) {
+        selectedCycleFilter = String(currentCycle.cycle);
+      }
       if (!validValues.has(String(selectedCycleFilter))) {
-        selectedCycleFilter = 'ALL';
+        selectedCycleFilter = currentCycle ? String(currentCycle.cycle) : 'ALL';
       }
 
       let optionsHtml = `<option value="ALL">전체 사이클 (${cycles.length}개)</option>`;
@@ -2029,6 +2034,7 @@
     }
 
     function changeCycleFilter(val) {
+      cycleFilterTouched = true;
       selectedCycleFilter = val;
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
@@ -2302,6 +2308,7 @@
     function switchView(viewId) {
       state.activeView = viewId;
       selectedCycleFilter = 'ALL';
+      cycleFilterTouched = false;
       saveState();
       renderAll();
     }
@@ -2522,6 +2529,7 @@
       state.tickers.push(newItem);
       state.activeView = newItem.id;
       selectedCycleFilter = 'ALL';
+      cycleFilterTouched = false;
       saveState();
       closeAddTickerModal();
       renderAll();
@@ -2618,6 +2626,7 @@
       state.deletedTxIds = [...new Set([...(state.deletedTxIds || []), ...tickerObj.transactions.map(t => t.id)])];
       tickerObj.transactions = [];
       selectedCycleFilter = 'ALL';
+      cycleFilterTouched = false;
       saveState();
       renderAll();
       showToast(`${tickerObj.config.ticker} 매매 일지가 초기화되었습니다.`);
