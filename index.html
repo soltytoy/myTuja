@@ -2186,23 +2186,21 @@
             </span>
           </div>
           <div class="mt-4 mb-0">
-          <div class="relative h-9 text-[11px] font-bold tabular-nums">
+          <div class="relative h-8 -mb-1 text-[11px] font-bold tabular-nums">
             ${calc.currentPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-blue-800" style="left:${Math.min(88, Math.max(12, markerLeft))}%;"><span>현재</span><span>${fmtUsd(calc.currentPrice)}</span></span>` : ''}
           </div>
-          <div class="relative h-8" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
+          <div class="relative h-6" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
             <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-200"></div>
             <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
             ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-600 border-2 border-white shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
             ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
             ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-700 border-2 border-white shadow cursor-default z-10" style="left:${markerLeft}%;"></button>` : ''}
           </div>
-          <div class="relative h-5 text-[11px] font-bold tabular-nums">
-            <span class="absolute left-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">$${strat.outerBoxLow}</span>
-            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">$${strat.practicalBoxLow}</span>
-            <span class="absolute -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
-            <span class="absolute right-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
-          </div>
-          <div class="relative h-9 mt-1 text-[11px] font-bold tabular-nums">
+          <div class="relative h-9 -mt-0.5 text-[11px] font-bold tabular-nums">
+            <span class="absolute left-0 top-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">$${strat.outerBoxLow}</span>
+            <span class="absolute top-0 -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">$${strat.practicalBoxLow}</span>
+            <span class="absolute top-0 -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
+            <span class="absolute right-0 top-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
             ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;"><span>더블링</span><span>${fmtUsd(d.triggerPrice)}</span></span>` : ''}
             ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;"><span>평단</span><span>${fmtUsd(p.avgPrice)}</span></span>` : ''}
           </div>
