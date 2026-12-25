@@ -2365,7 +2365,9 @@
         : `${divergencePct > 0 ? '+' : ''}${divergencePct.toFixed(2)}%`;
       const tickLeft = v => clampPct(((v - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const triggerMarkerLeft = tickLeft(d.triggerPrice);
-      // 라벨 겹침 방지: 마커가 가까워도 라벨 중심 간 최소 간격(%)을 확보해 좌우로 벌린다.
+      // 라벨 위치: 기본은 마커 버튼 정중앙. 서로 너무 가까울 때만 겹치지 않게 벌린다.
+      // 가까운 라벨끼리 묶어 그 무리의 중심을 기준으로 좌우 대칭으로 펼치므로,
+      // 간격이 충분하면 라벨은 버튼 위에 정확히 머문다.
       const labelLefts = (() => {
         const items = [];
         if (p.avgPrice > 0 && d.triggerPrice > 0) items.push({ key: 'trigger', left: triggerMarkerLeft });
@@ -2373,18 +2375,24 @@
         if (calc.currentPrice > 0) items.push({ key: 'current', left: markerLeft });
         const MIN_GAP = 19, LO = 9, HI = 91;
         items.sort((a, b) => a.left - b.left);
-        items.forEach(it => { it.left = Math.min(HI, Math.max(LO, it.left)); });
-        for (let i = 1; i < items.length; i++) {
-          if (items[i].left - items[i - 1].left < MIN_GAP) items[i].left = items[i - 1].left + MIN_GAP;
-        }
-        for (let i = items.length - 1; i >= 0; i--) {
-          if (items[i].left > HI) items[i].left = HI;
-          if (i > 0 && items[i].left - items[i - 1].left < MIN_GAP) items[i - 1].left = items[i].left - MIN_GAP;
-        }
-        for (let i = 0; i < items.length; i++) {
-          if (items[i].left < LO) items[i].left = LO;
-          if (i > 0 && items[i].left - items[i - 1].left < MIN_GAP) items[i].left = items[i - 1].left + MIN_GAP;
-        }
+        // 간격이 MIN_GAP 미만인 이웃끼리 클러스터로 묶는다
+        const clusters = [];
+        items.forEach(it => {
+          const last = clusters[clusters.length - 1];
+          if (last && it.left - last[last.length - 1].left < MIN_GAP) last.push(it);
+          else clusters.push([it]);
+        });
+        clusters.forEach(cluster => {
+          if (cluster.length === 1) {
+            cluster[0].left = Math.min(HI, Math.max(LO, cluster[0].left));
+            return;
+          }
+          const center = cluster.reduce((sum, it) => sum + it.left, 0) / cluster.length;
+          const span = (cluster.length - 1) * MIN_GAP;
+          let start = center - span / 2;
+          start = Math.max(LO, Math.min(HI - span, start));
+          cluster.forEach((it, i) => { it.left = start + i * MIN_GAP; });
+        });
         const map = {};
         items.forEach(it => { map[it.key] = it.left; });
         return map;
