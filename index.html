@@ -2373,7 +2373,7 @@
         if (p.avgPrice > 0 && d.triggerPrice > 0) items.push({ key: 'trigger', left: triggerMarkerLeft });
         if (p.avgPrice > 0) items.push({ key: 'avg', left: avgMarkerLeft });
         if (calc.currentPrice > 0) items.push({ key: 'current', left: markerLeft });
-        const MIN_GAP = 19, LO = 9, HI = 91;
+        const MIN_GAP = 13.5, LO = 7, HI = 93;
         items.sort((a, b) => a.left - b.left);
         // 간격이 MIN_GAP 미만인 이웃끼리 클러스터로 묶는다
         const clusters = [];
