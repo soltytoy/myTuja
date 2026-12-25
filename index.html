@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>myTuja 무한매수 단일 원칙 대시보드</title>
   <!-- iPadOS / iOS 홈 화면 앱(PWA) 설정 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="∞ 무한매수" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='88' text-anchor='middle' dominant-baseline='middle' fill='%23ffffff' font-family='sans-serif' font-weight='bold' font-size='84'%3E%E2%88%9E%3C/text%3E%3Ctext x='90' y='142' text-anchor='middle' fill='%23bae6fd' font-family='sans-serif' font-weight='bold' font-size='22'%3E%EB%AC%B4%ED%95%9C%EB%A7%A4%EC%88%98%3C/text%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,21 +17,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0b1120;
+      --bg-surface: #111a2e;
+      --bg-elevated: #16223b;
+      --border-subtle: #1e2d4a;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-buy: #38bdf8;
+      --accent-profit: #34d399;
+      --accent-warn: #fbbf24;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      overflow-x: clip;
+    }
+
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
+      overflow-x: clip;
     }
 
     .tabular-nums {
@@ -42,10 +63,20 @@
       white-space: nowrap;
     }
 
+    .section-anchor {
+      scroll-margin-top: 96px;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
     .input-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
       width: 100%;
     }
 
@@ -70,19 +101,24 @@
 
     .form-control {
       height: 44px;
+      min-height: 44px;
       width: 100%;
       min-width: 0;
       min-inline-size: 0;
       inline-size: 100%;
       max-width: 100%;
       padding: 0 12px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      background-color: #ffffff;
+      background-color: #0d1526;
       font-size: 14px;
-      color: #0f172a;
+      color: #f8fafc;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-control::placeholder {
+      color: #64748b;
     }
 
     input[type="date"].form-control {
@@ -98,14 +134,21 @@
     }
 
     .form-control:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      border-color: #38bdf8;
+      background-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
     .form-control[readonly] {
-      background-color: #f8fafc;
-      color: #475569;
+      background-color: #151f33;
+      border-color: #23324f;
+      color: #94a3b8;
       cursor: not-allowed;
+    }
+
+    select.form-control option {
+      background-color: #0f172a;
+      color: #f8fafc;
     }
 
     /* 테이블 내 인라인 날짜 수정 입력창 */
@@ -113,10 +156,11 @@
       background: transparent;
       border: 1px solid transparent;
       border-radius: 6px;
-      padding: 2px 4px;
+      padding: 4px 5px;
+      min-height: 32px;
       font-size: 12px;
-      font-weight: 500;
-      color: #334155;
+      font-weight: 600;
+      color: #cbd5e1;
       font-family: inherit;
       cursor: pointer;
       outline: none;
@@ -124,51 +168,129 @@
     }
 
     .table-date-input:hover {
-      background-color: #ffffff;
-      border-color: #cbd5e1;
+      background-color: #1e293b;
+      border-color: #334155;
     }
 
     .table-date-input:focus {
-      background-color: #ffffff;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      background-color: #0f172a;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
     }
 
     .table-date-input::-webkit-calendar-picker-indicator {
       cursor: pointer;
-      opacity: 0.65;
+      opacity: 0.75;
       margin-left: 2px;
+      filter: invert(0.85);
     }
-    
-    /* 기초 운용 설정 8개 박스 1행 고정 (좁은 화면 가로 스크롤) */
-    .config-scroll {
+
+    /* 반응형 KPI 그리드 (모바일 가로 스크롤 제거) */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: minmax(84px, 0.95fr) minmax(122px, 1.25fr) minmax(108px, 1.15fr) minmax(88px, 0.95fr) minmax(100px, 1.05fr) minmax(96px, 1fr) minmax(94px, 1fr) minmax(138px, 1.4fr);
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    /* 상단 6대 KPI 1행 고정 (좁은 화면 가로 스크롤) */
-    .kpi-scroll {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(168px, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+
+    /* 반응형 기초 운용 설정 그리드 (가로 스크롤 제거) */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .config-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .config-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* 접이식 설명/설정 패널 */
+    details.collapsible-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    details.collapsible-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+    details.collapsible-panel > summary .chev {
+      transition: transform 0.2s ease;
+    }
+    details.collapsible-panel[open] > summary .chev {
+      transform: rotate(180deg);
     }
 
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      max-width: 100%;
     }
 
     #journalTable thead th,
     #overviewTable thead th {
       text-align: center;
       white-space: nowrap;
+    }
+
+    /* 하단 앵커 내비게이션 */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #1e2d4a;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 52px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .bottom-nav-btn:hover {
+      color: #e2e8f0;
+      background-color: rgba(30, 41, 59, 0.65);
+    }
+
+    .bottom-nav-btn.active {
+      color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -187,387 +309,359 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="pb-16">
+<body class="bg-[#0b1120] text-slate-100">
 
-  <!-- 상단 고정 헤더 -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 font-extrabold text-xl shrink-0">∞</span>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">myTuja 무한매수 단일 원칙 대시보드</h1>
-          <p class="text-[11px] text-slate-400">1.0 고정 분할 · 박스권 더블링 · 익절 10%/12% 선택</p>
+  <!-- 상단 초컴팩트 고정 헤더 -->
+  <header class="bg-[#0b1120]/95 backdrop-blur-md text-white sticky top-0 z-30 border-b border-slate-800/90 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-extrabold text-base shrink-0">∞</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none truncate">myTuja 무한매수</h1>
+          <p class="hidden sm:block text-[10px] text-slate-400 mt-0.5 truncate">1.0 고정 분할 · 박스권 더블링 · 익절 +10%/+12%</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
         <!-- 클라우드 동기화 상태 표시 -->
-        <span id="cloudSyncPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 border border-slate-700 text-slate-300 no-wrap">
-          <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="cloudSyncText">로컬 모드</span>
+        <span id="cloudSyncPill" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-800 text-slate-300 no-wrap" title="클라우드 동기화 상태">
+          <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+          <span class="hidden md:inline"><span id="cloudSyncText">로컬 모드</span></span>
         </span>
 
-        <!-- 시세 API 상태 배지 -->
-        <button id="apiStatusBadge" type="button" onclick="openApiModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 flex items-center gap-1.5 transition no-wrap cursor-pointer">
+        <!-- 시세 API 상태 & 설정 통합 버튼 -->
+        <button id="apiStatusBadge" type="button" onclick="openApiModal()" title="실시간 시세 API 설정" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 flex items-center gap-1.5 transition no-wrap cursor-pointer">
           <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
           <span id="apiStatusText">API 키 미설정</span>
         </button>
 
-        <!-- 실시간 시세 API 설정 버튼 -->
-        <button type="button" onclick="openApiModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white transition no-wrap cursor-pointer">
-          시세 API 설정
-        </button>
-
         <!-- 사용자 계정 로그인/프로필 버튼 -->
-        <button id="authHeaderBtn" type="button" onclick="openAuthModal()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-500 text-white shadow-sm flex items-center gap-1.5 transition no-wrap cursor-pointer">
+        <button id="authHeaderBtn" type="button" onclick="openAuthModal()" class="min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-sm flex items-center gap-1 transition no-wrap cursor-pointer">
           <span id="authHeaderBtnText">로그인 / 회원가입</span>
         </button>
       </div>
     </div>
 
     <!-- 통합 네비게이션 탭 바 (📊 종합 투자현황 + 다중 종목 탭 + 종목 추가) -->
-    <div class="bg-slate-800/95 border-t border-slate-700/80">
-      <div class="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+    <div class="bg-[#0f172a]/95 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
         <div id="tickerTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세(프리마켓·애프터마켓 포함), 최근 종가 및 환율 새로고침" class="px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
-            ↻ 전종목 시세
+          <button type="button" onclick="refreshAllPrices(true)" title="전 종목 실시간 시세(프리마켓·애프터마켓 포함), 최근 종가 및 환율 새로고침" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition no-wrap cursor-pointer">
+            ↻ <span class="hidden sm:inline">전종목 </span>시세
           </button>
-          <button type="button" onclick="openAddTickerModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-xs transition no-wrap cursor-pointer">
-            + 종목 추가
+          <button type="button" onclick="openAddTickerModal()" class="min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition no-wrap cursor-pointer">
+            + 종목
           </button>
         </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-3.5 space-y-4">
 
     <!-- 비로그인 / 신규 사용자 안내 배너 -->
-    <div id="guestNoticeBanner" class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2 text-blue-900">
-        <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-extrabold text-[11px] no-wrap">클라우드 안내</span>
-        <span>현재 브라우저 로컬 모드입니다. <strong>로그인 / 회원가입</strong>을 하면 여러 기기에서 본인만의 투자원금과 매매일지가 안전하게 클라우드에 저장됩니다.</span>
+    <div id="guestNoticeBanner" class="bg-sky-950/50 border border-sky-800/70 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-sky-100 min-w-0">
+        <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-extrabold text-[10px] no-wrap shrink-0">로컬 모드</span>
+        <span class="text-slate-300 leading-snug">로그인하면 여러 기기에서 투자원금과 매매일지가 클라우드에 자동 동기화됩니다.</span>
       </div>
-      <button type="button" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold no-wrap cursor-pointer">
-        지금 로그인하기
+      <button type="button" onclick="openAuthModal()" class="min-h-[34px] px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs no-wrap cursor-pointer shrink-0">
+        로그인
       </button>
     </div>
 
     <!-- =====================================================================
          VIEW 1: 종합 투자현황 탭 (전체 포트폴리오 통합 요약 & 원금 배분 관리)
          ===================================================================== -->
-    <div id="overviewView" class="space-y-5">
+    <div id="overviewView" class="space-y-4">
 
       <!-- 총 투자원금 및 종목별 배분 현황 카드 -->
-      <section aria-label="총 투자원금 및 배분 현황" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <section id="sec-ov-capital" aria-label="총 투자원금 및 배분 현황" class="section-anchor surface-card p-3.5 sm:p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3.5">
           <div>
-            <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-              <span class="w-1.5 h-4 bg-indigo-600 rounded-full"></span>
-              총 투자원금 및 종목별 비중 배분 현황
+            <h2 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-sky-400 rounded-full shrink-0"></span>
+              총 투자원금 · 종목별 비중 배분
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">총 투자원금을 설정하면 각 종목의 투자 비중(%)에 따라 투자운영금이 자동 산출됩니다.</p>
+            <p class="text-xs text-slate-400 mt-0.5">총 원금과 기준환율을 입력하면 각 종목 운영금이 비중(%)대로 자동 산출됩니다.</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
-              <label for="totalPortfolioKrwInput" class="text-xs font-extrabold text-slate-600 no-wrap">총 투자원금 (원)</label>
-              <input id="totalPortfolioKrwInput" type="text" inputmode="numeric" class="w-32 sm:w-36 text-right font-extrabold text-sm text-indigo-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1 tabular-nums outline-none focus:border-indigo-600" value="10,000,000" oninput="formatKrwInput(this)" onchange="updateTotalPortfolioKrw()" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
+            <div class="flex items-center justify-between gap-2 bg-[#0d1526] border border-slate-700/80 rounded-xl px-3 py-1.5">
+              <label for="totalPortfolioKrwInput" class="text-xs font-bold text-slate-300 no-wrap">총 투자원금 (원)</label>
+              <input id="totalPortfolioKrwInput" type="text" inputmode="numeric" class="w-32 sm:w-36 text-right font-extrabold text-sm text-sky-300 bg-[#131f38] border border-slate-700 rounded-lg px-2.5 py-1.5 tabular-nums outline-none focus:border-sky-400" value="10,000,000" oninput="formatKrwInput(this)" onchange="updateTotalPortfolioKrw()" />
             </div>
 
-            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
-              <label for="globalRateInput" class="text-xs font-extrabold text-slate-600 no-wrap">기준환율 (원/$)</label>
-              <input id="globalRateInput" type="text" inputmode="decimal" class="w-24 text-right font-extrabold text-sm text-slate-800 bg-white border border-slate-300 rounded-lg px-2 py-1 tabular-nums outline-none focus:border-indigo-600" value="1,336" oninput="formatDecimalCommaInput(this)" onchange="updateGlobalExchangeRate()" />
+            <div class="flex items-center justify-between gap-2 bg-[#0d1526] border border-slate-700/80 rounded-xl px-3 py-1.5">
+              <label for="globalRateInput" class="text-xs font-bold text-slate-300 no-wrap">기준환율 (원/$)</label>
+              <input id="globalRateInput" type="text" inputmode="decimal" class="w-24 text-right font-extrabold text-sm text-slate-100 bg-[#131f38] border border-slate-700 rounded-lg px-2.5 py-1.5 tabular-nums outline-none focus:border-sky-400" value="1,336" oninput="formatDecimalCommaInput(this)" onchange="updateGlobalExchangeRate()" />
             </div>
           </div>
         </div>
 
         <!-- 비중 배분 진행 바 -->
-        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
+        <div class="bg-[#0d1526] rounded-xl p-3 border border-slate-800 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-slate-700">총 배정 비중:</span>
-              <span id="ovAllocPctText" class="font-extrabold text-indigo-700 tabular-nums">0%</span>
-              <span id="ovAllocWarning" class="hidden px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-extrabold text-[11px]">100% 초과 배정</span>
+              <span class="font-bold text-slate-400">총 배정 비중</span>
+              <span id="ovAllocPctText" class="font-extrabold text-sky-300 tabular-nums">0%</span>
+              <span id="ovAllocWarning" class="hidden px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-extrabold text-[11px]">주의: 100% 초과 배정</span>
             </div>
-            <div class="text-slate-600 tabular-nums">
-              배정합계 <strong id="ovAllocatedKrw" class="text-slate-900">0원</strong> / 미배정 잔여 <strong id="ovUnallocatedKrw" class="text-emerald-700">10,000,000원</strong>
+            <div class="text-slate-400 tabular-nums text-[11px] sm:text-xs">
+              배정 <strong id="ovAllocatedKrw" class="text-slate-100">0원</strong> · 잔여 <strong id="ovUnallocatedKrw" class="text-emerald-400">10,000,000원</strong>
             </div>
           </div>
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div id="ovAllocProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="ovAllocProgressBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
       </section>
 
-      <!-- 종합 6대 핵심 KPI 요약 카드 (1행 고정 · 가운데 정렬) -->
-      <section aria-label="종합 포트폴리오 요약 지표" class="kpi-scroll">
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">총 매수원금</div>
-          <div id="ovKpiCost" class="text-[15px] font-extrabold text-slate-900 mt-1 tabular-nums no-wrap text-center">$0.00</div>
-          <div id="ovKpiCostSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">약 0원</div>
+      <!-- 종합 6대 핵심 KPI 요약 카드 (반응형 그리드 · 가로 스크롤 없음) -->
+      <section id="sec-ov-kpi" aria-label="종합 포트폴리오 요약 지표" class="section-anchor kpi-grid">
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">총 매수원금</div>
+          <div id="ovKpiCost" class="text-[15px] font-extrabold text-slate-100 mt-1 tabular-nums no-wrap">$0.00</div>
+          <div id="ovKpiCostSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">약 0원</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">총 평가금액 · 수익률</div>
-          <div id="ovKpiEval" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="ovKpiEvalSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">약 0원</div>
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">총 평가금액 · 수익률</div>
+          <div id="ovKpiEval" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">$0.00 (0.00%)</div>
+          <div id="ovKpiEvalSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">약 0원</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">총 평가손익</div>
-          <div id="ovKpiEvalPnl" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00</div>
-          <div id="ovKpiEvalPnlSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">약 0원</div>
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">총 평가손익</div>
+          <div id="ovKpiEvalPnl" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">$0.00</div>
+          <div id="ovKpiEvalPnlSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">약 0원</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">총 잔여 예수금</div>
-          <div id="ovKpiCash" class="text-[15px] font-extrabold text-slate-900 mt-1 tabular-nums no-wrap text-center">$0.00</div>
-          <div id="ovKpiCashSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">배정원금 $0.00</div>
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">총 잔여 예수금</div>
+          <div id="ovKpiCash" class="text-[15px] font-extrabold text-slate-100 mt-1 tabular-nums no-wrap">$0.00</div>
+          <div id="ovKpiCashSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">배정원금 $0.00</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">운영금 대비 수익률</div>
-          <div id="ovKpiCapReturn" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">0.00%</div>
-          <div id="ovKpiCapReturnSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">총손익 $0.00 / $0.00</div>
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">운영금 대비 수익률</div>
+          <div id="ovKpiCapReturn" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">0.00%</div>
+          <div id="ovKpiCapReturnSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">총손익 $0.00 / $0.00</div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현손익률</div>
-          <div id="ovKpiRealized" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="ovKpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">투자원금 $0.00 · 약 0원</div>
+        <div class="surface-card p-3 overflow-hidden">
+          <div class="text-[11px] font-bold text-slate-400 no-wrap">실현손익 · 실현손익률</div>
+          <div id="ovKpiRealized" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">$0.00 (0.00%)</div>
+          <div id="ovKpiRealizedSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">투자원금 $0.00 · 약 0원</div>
         </div>
       </section>
 
       <!-- 종목별 운용 현황 요약 테이블 -->
-      <section aria-label="종목별 운용 현황 요약표" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <section id="sec-ov-table" aria-label="종목별 운용 현황 요약표" class="section-anchor surface-card overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <h2 class="text-sm font-extrabold text-slate-800">종목별 운용 현황 요약</h2>
-            <span id="ovTickerCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700 tabular-nums">0종목</span>
+            <h2 class="text-sm font-extrabold text-slate-100">종목별 운용 현황</h2>
+            <span id="ovTickerCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 border border-sky-500/30 text-sky-300 tabular-nums">0종목</span>
           </div>
-          <span class="text-xs text-slate-400">종목 행을 클릭하면 해당 종목 상세 대시보드로 이동합니다</span>
+          <span class="text-[11px] text-slate-400">행 탭 → 종목 상세로 이동</span>
         </div>
 
         <div class="table-wrap">
           <table id="overviewTable" class="w-full text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">종목</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">투자비중</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">투자운영금($)</th>
+              <tr class="bg-[#0d1526] text-slate-400 border-b border-slate-800">
+                <th class="py-3 px-3 font-extrabold text-center no-wrap sticky left-0 bg-[#0d1526] z-10">종목</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">비중</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">운영금($)</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">현재가</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">보유수량</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">매입평단</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">평가손익 / 수익률</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">잔여예수금</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">운영금대비 수익률</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익 / 실현손익률</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">운영금대비</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익 / 손익률</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">진행 회차</th>
               </tr>
             </thead>
-            <tbody id="overviewTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="overviewTableBody" class="divide-y divide-slate-800/80 tabular-nums"></tbody>
           </table>
         </div>
       </section>
     </div>
 
     <!-- =====================================================================
-         VIEW 2: 개별 종목 상세 대시보드 뷰
+         VIEW 2: 개별 종목 상세 대시보드 뷰 (3초 파악 우선: 오늘의 주문 → 상태 → 체결 → 일지 → 설정)
          ===================================================================== -->
-    <div id="tickerDetailView" class="hidden space-y-5">
+    <div id="tickerDetailView" class="hidden space-y-4">
 
-      <!-- 1. 기초 운용 설정 (투자 비중 % 및 최근 종가 포함 · 직접 수정 패널) -->
-      <section aria-label="기초 운용 설정" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-            <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span>
-            <span id="activeTickerSectionTitle">기초 운용 설정 (직접 입력 · 즉시 반영)</span>
-          </h2>
+      <!-- 1. 오늘의 액션 허브 (3초 요약 + 빠른 시세 적용/조회 + 오늘의 주문 & 더블링 판정) -->
+      <section id="sec-today" aria-label="오늘의 주문 및 상태 요약" class="section-anchor space-y-3.5">
 
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- 분할수 선택 버튼 (20분할 / 40분할) -->
-            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs">
-              <span class="text-slate-500 font-semibold px-2 no-wrap">분할선택</span>
-              <button type="button" id="split20Btn" onclick="selectSplitPreset(20)" class="px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer">
-                20분할
-              </button>
-              <button type="button" id="split40Btn" onclick="selectSplitPreset(40)" class="px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer">
-                40분할
-              </button>
+        <!-- 3초 요약 스트립 + 현재가 빠른 적용/조회 -->
+        <div class="surface-card p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2.5">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="heroTickerBadge" class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-extrabold tracking-wide no-wrap">SOXL</span>
+                <span id="heroPrice" class="text-xl sm:text-2xl font-extrabold text-white tabular-nums tracking-tight">$0.00</span>
+                <span id="heroReturnBadge" class="px-2 py-0.5 rounded-md text-xs font-extrabold tabular-nums bg-slate-800 text-slate-300 border border-slate-700 no-wrap">보합 0.00%</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 tabular-nums">
+                <span id="heroHoldings">보유 0주 · 평단 $0.00</span>
+                <span class="text-slate-600">|</span>
+                <span id="heroRound">0.00회차 · 잔액 100.0%</span>
+              </div>
             </div>
 
-            <!-- 일일 목표 수량 스테퍼 (분할 선택 시 자동 계산 · 수동 조정 가능) -->
-            <div id="fixedQtyStepper" class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl px-2 py-1 text-xs">
-              <span class="text-slate-500 font-semibold mr-1.5 no-wrap">일일목표</span>
-              <button type="button" onclick="changeTargetQty(-1)" aria-label="목표 수량 1주 감소" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">-</button>
-              <span id="targetQtyDisplay" class="px-2.5 font-extrabold text-blue-600 tabular-nums no-wrap">4주</span>
-              <button type="button" onclick="changeTargetQty(1)" aria-label="목표 수량 1주 증가" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">+</button>
+            <!-- 더블링 한눈에 판정 칩 -->
+            <div class="flex flex-col sm:items-end gap-1 max-w-full">
+              <span id="heroDoublingBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 border border-slate-700 text-slate-300 no-wrap">더블링 대기</span>
+              <span id="heroDoublingReason" class="text-[11px] text-slate-400 leading-snug sm:text-right">보유 수량이 없어 대기 상태입니다.</span>
             </div>
           </div>
-        </div>
 
-        <!-- 8개 핵심 파라미터 1행 배치 (최근 종가 포함) -->
-        <div class="config-scroll">
-          <div class="form-field min-w-[84px]">
-            <label for="cfgTicker" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">종목 (Ticker)</label>
-            <input id="cfgTicker" type="text" maxlength="12" class="form-control uppercase font-extrabold text-blue-700 px-2 text-xs sm:text-sm text-center" value="SOXL" onchange="updateBasicConfig('ticker')" />
-          </div>
-
-          <div class="form-field min-w-[116px]">
-            <div class="flex items-center gap-1 mb-1">
-              <label for="cfgAllocPct" class="flex-1 text-[11px] font-bold text-indigo-600 no-wrap text-center">투자 비중 (%)</label>
-              <span aria-hidden="true" class="px-1.5 text-[11px] font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">적용</span>
-            </div>
-            <div class="flex gap-1">
-              <input id="cfgAllocPct" type="number" step="0.1" min="0" max="100" class="form-control font-extrabold text-indigo-700 tabular-nums px-1.5 text-xs sm:text-sm text-center" value="100" onchange="updateBasicConfig('allocPct')" />
-              <button type="button" onclick="applyAllocationToTicker()" title="총 투자원금 × 투자 비중(%)으로 투자운영금 재계산" class="px-2 h-[44px] rounded-[10px] bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shrink-0 transition no-wrap cursor-pointer">
+          <!-- 실시간 현재가 빠른 입력 · 적용 → 조회 (순서 엄수) -->
+          <div class="pt-2.5 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="currentPriceInput" class="text-xs font-bold text-slate-300 no-wrap flex items-center gap-1.5" title="정규장 및 프리마켓·애프터마켓(시간외) 실시간 시세를 반영합니다">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              실시간 현재가 ($)
+            </label>
+            <div class="flex items-center gap-1.5 w-full sm:w-auto sm:min-w-[280px]">
+              <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control flex-1 font-extrabold text-white tabular-nums px-3 text-sm text-right" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
+              <button type="button" onclick="applyCurrentPrice()" title="입력한 숫자를 현재가로 수동 반영" class="min-h-[44px] px-3.5 rounded-[10px] bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-100 text-xs font-extrabold shrink-0 transition no-wrap cursor-pointer">
                 적용
               </button>
-            </div>
-          </div>
-
-          <div class="form-field min-w-[108px]">
-            <label for="cfgKrw" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">투자운영금 (원)</label>
-            <input id="cfgKrw" type="text" readonly title="총 투자원금 × 투자 비중(%)으로 자동 계산됩니다" class="form-control font-bold tabular-nums px-2 text-xs sm:text-sm text-center" value="10,000,000" />
-          </div>
-
-          <div class="form-field min-w-[88px]">
-            <label for="cfgRate" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">적용환율 (원/$)</label>
-            <input id="cfgRate" type="text" inputmode="decimal" class="form-control font-bold tabular-nums px-2 text-xs sm:text-sm text-center" value="1,336" oninput="formatDecimalCommaInput(this)" onchange="updateBasicConfig('rate')" />
-          </div>
-
-          <div class="form-field min-w-[100px]">
-            <label for="cfgUsd" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">달러원금 ($)</label>
-            <input id="cfgUsd" type="text" inputmode="decimal" class="form-control font-extrabold text-blue-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="7,485.03" oninput="formatDecimalCommaInput(this)" onchange="updateBasicConfig('usd')" />
-          </div>
-
-          <div class="form-field min-w-[96px]">
-            <label for="cfgSplitDailySummary" class="text-[11px] font-bold text-slate-500 mb-1 no-wrap text-center">분할수/일일매수</label>
-            <input id="cfgSplitDailySummary" type="text" readonly title="상단 분할선택(20/40) 및 일일목표 매수수량이 자동 표시됩니다" class="form-control font-extrabold text-blue-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="40 / 4주" />
-          </div>
-
-          <div class="form-field min-w-[94px]">
-            <label for="prevCloseInput" class="text-[11px] font-bold text-violet-700 mb-1 no-wrap text-center" title="가장 최근 마감된 정규장 종가 (외곽 박스 하단 이탈 여부 판정 기준)">최근 종가 ($)</label>
-            <input id="prevCloseInput" type="text" inputmode="decimal" class="form-control font-extrabold text-violet-700 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onchange="updatePrevClose()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); updatePrevClose(); }" />
-          </div>
-
-          <div class="form-field min-w-[186px]">
-            <div class="flex items-center gap-1 mb-1">
-              <label for="currentPriceInput" class="flex-1 text-[11px] font-bold text-slate-500 no-wrap text-center" title="정규장 및 프리마켓·애프터마켓(시간외) 실시간 시세를 반영합니다">실시간 현재가 ($)</label>
-              <span aria-hidden="true" class="px-2.5 text-xs font-bold opacity-0 pointer-events-none select-none shrink-0 no-wrap">적용 조회</span>
-            </div>
-            <div class="flex gap-1">
-              <input id="currentPriceInput" type="text" inputmode="decimal" class="form-control font-extrabold text-slate-800 tabular-nums px-2 text-xs sm:text-sm text-center" value="0.00" onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCurrentPrice(); }" />
-              <button type="button" onclick="applyCurrentPrice()" title="입력한 숫자를 현재가로 수동 반영" class="px-2.5 h-[44px] rounded-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
-                적용
-              </button>
-              <button type="button" onclick="applyCurrentPrice(true)" title="API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회" class="px-2.5 h-[44px] rounded-[10px] bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+              <button type="button" onclick="applyCurrentPrice(true)" title="API로 정규장/프리마켓/애프터마켓 현재가·최근종가 조회" class="min-h-[44px] px-3.5 rounded-[10px] bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold shrink-0 transition no-wrap cursor-pointer">
                 조회
               </button>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- 2. 상단 6대 핵심 KPI 요약 카드 (1행 고정 · 가운데 정렬) -->
-      <section aria-label="포트폴리오 요약 지표" class="kpi-scroll">
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">보유수량</div>
-          <div id="kpiQty" class="text-[15px] font-extrabold text-slate-900 mt-1 tabular-nums no-wrap text-center">0 주</div>
-          <div id="kpiQtySub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">매수원금 $0.00</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">매입평단</div>
-          <div id="kpiAvg" class="text-[15px] font-extrabold text-blue-600 mt-1 tabular-nums no-wrap text-center">$0.00</div>
-          <div id="kpiAvgSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">원화 약 0원</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">현재가 · 수익률(%)</div>
-          <div id="kpiEval" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="kpiEvalSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center truncate">손익 $0.00 · 평가 $0.00</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">잔여 예수금</div>
-          <div id="kpiCash" class="text-[15px] font-extrabold text-slate-900 mt-1 tabular-nums no-wrap text-center">$0.00</div>
-          <div id="kpiCashSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">4주 기준 약 0.0회 여력</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">운영금 대비 수익률</div>
-          <div id="kpiCapReturn" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">0.00%</div>
-          <div id="kpiCapReturnSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">총손익 $0.00 / $0.00</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 overflow-hidden text-center">
-          <div class="text-[11px] font-bold text-slate-500 no-wrap">실현손익 · 실현손익률</div>
-          <div id="kpiRealized" class="text-[15px] font-extrabold text-slate-800 mt-1 tabular-nums no-wrap text-center">$0.00 (0.00%)</div>
-          <div id="kpiRealizedSub" class="text-[10px] text-slate-400 mt-1 tabular-nums no-wrap text-center">투자원금 $0.00</div>
-        </div>
-      </section>
-
-      <!-- 3. 단일 원칙: 1.0 고정 분할 + 박스권 더블링 판정 -->
-      <section aria-label="다음 날 주문 계산기" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-          <div class="rounded-t-2xl bg-slate-800 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center flex-wrap gap-1.5 min-h-[24px]">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-500 text-white leading-normal no-wrap">Ver 1.0</span>
-                <h3 class="font-bold text-sm leading-tight">고정 분할 · 지정가 익절</h3>
-                <div class="inline-flex rounded-lg bg-slate-950/60 p-0.5 border border-white/15 text-[11px]" role="group" aria-label="익절률 선택">
-                  <button type="button" id="takeProfit10Btn" onclick="setTakeProfitPct(10)" class="px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer">익절 +10%</button>
-                  <button type="button" id="takeProfit12Btn" onclick="setTakeProfitPct(12)" class="px-2 py-0.5 rounded-md font-extrabold bg-emerald-500 text-white shadow-xs transition no-wrap cursor-pointer">익절 +12%</button>
+        <!-- 단일 원칙: 1.0 고정 분할 주문 + 박스권 더블링 판정 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+          <!-- Ver 1.0 오늘의 주문 카드 -->
+          <div class="surface-card overflow-hidden flex flex-col">
+            <div class="bg-[#16223b] border-b border-slate-800 px-3.5 py-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-500/20 border border-sky-500/40 text-sky-300 no-wrap">오늘의 주문</span>
+                  <h3 class="font-extrabold text-sm text-white leading-tight">1.0 고정 분할 · 지정가 익절</h3>
                 </div>
+                <p id="v1Subtitle" class="text-[11px] text-slate-400 mt-1 tabular-nums leading-tight">1회기준 $0.00 · 금액진행 0.00회차</p>
               </div>
-              <p id="v1Subtitle" class="text-[11px] text-slate-300 mt-1 tabular-nums leading-tight">1회기준 $0.00 · 금액진행 0.00회차</p>
+              <button type="button" onclick="copyOrders('v1')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition no-wrap cursor-pointer shrink-0">주문표 복사</button>
             </div>
-            <button type="button" onclick="copyOrders('v1')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">주문표 복사</button>
-          </div>
-          <div id="v1Body" class="p-4 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
-        </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden flex flex-col">
-          <div class="rounded-t-2xl bg-blue-900 text-white px-4 py-3.5 min-h-[68px] flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center flex-wrap gap-2 min-h-[24px]">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-sky-400 text-slate-950 leading-normal no-wrap">더블링</span>
-                <h3 class="font-bold text-sm leading-tight">박스권 더블링 판정</h3>
+            <!-- 익절률 토글 바 -->
+            <div class="px-3.5 pt-3 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-400">익절 목표 선택</span>
+              <div class="inline-flex rounded-lg bg-[#0d1526] p-0.5 border border-slate-800 text-xs" role="group" aria-label="익절률 선택">
+                <button type="button" id="takeProfit10Btn" onclick="setTakeProfitPct(10)" class="min-h-[32px] px-3 py-1 rounded-md font-bold text-slate-400 hover:text-white transition no-wrap cursor-pointer">익절 +10%</button>
+                <button type="button" id="takeProfit12Btn" onclick="setTakeProfitPct(12)" class="min-h-[32px] px-3 py-1 rounded-md font-extrabold bg-emerald-600 text-white shadow-xs transition no-wrap cursor-pointer">익절 +12%</button>
               </div>
-              <p id="doublingSubtitle" class="text-[11px] text-sky-200 mt-1 tabular-nums leading-tight">외곽 25~50 · 실전 30~48</p>
             </div>
-            <button type="button" onclick="copyOrders('doubling')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition no-wrap cursor-pointer shrink-0">판정 복사</button>
+
+            <div id="v1Body" class="p-3.5 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
           </div>
-          <div id="doublingBody" class="p-4 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
+
+          <!-- 박스권 더블링 판정 카드 -->
+          <div class="surface-card overflow-hidden flex flex-col">
+            <div class="bg-[#16223b] border-b border-slate-800 px-3.5 py-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 no-wrap">더블링 판정</span>
+                  <h3 class="font-extrabold text-sm text-white leading-tight">박스권 더블링 게이트</h3>
+                </div>
+                <p id="doublingSubtitle" class="text-[11px] text-slate-400 mt-1 tabular-nums leading-tight">외곽 25~50 · 실전 30~48</p>
+              </div>
+              <button type="button" onclick="copyOrders('doubling')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition no-wrap cursor-pointer shrink-0">판정 복사</button>
+            </div>
+            <div id="doublingBody" class="p-3.5 flex flex-col justify-between gap-3 text-sm flex-1 tabular-nums"></div>
+          </div>
         </div>
       </section>
 
-      <!-- 4. 일일 매수·매도 체결 결과 입력 폼 -->
-      <section aria-label="일일 체결 결과 입력" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-            <span class="w-1.5 h-4 bg-emerald-600 rounded-full"></span>
-            <span id="txFormTickerLabel">일일 매수 · 매도 체결 결과 입력</span>
+      <!-- 2. 현재 보유 · 손익 6대 KPI (반응형 그리드 · 가로 스크롤 없음) -->
+      <section id="sec-status" aria-label="포트폴리오 요약 지표" class="section-anchor space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 bg-sky-400 rounded-full"></span>
+            현재 보유 · 손익 현황
           </h2>
-          <span class="text-xs text-slate-400">체결 후 입력하면 평단가·잔고·다음 날 주문표가 자동 갱신됩니다</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">보유수량</div>
+            <div id="kpiQty" class="text-[15px] font-extrabold text-slate-100 mt-1 tabular-nums no-wrap">0 주</div>
+            <div id="kpiQtySub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">매수원금 $0.00</div>
+          </div>
+
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">매입평단</div>
+            <div id="kpiAvg" class="text-[15px] font-extrabold text-sky-300 mt-1 tabular-nums no-wrap">$0.00</div>
+            <div id="kpiAvgSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">원화 약 0원</div>
+          </div>
+
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">현재가 · 수익률(%)</div>
+            <div id="kpiEval" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">$0.00 (0.00%)</div>
+            <div id="kpiEvalSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">손익 $0.00 · 평가 $0.00</div>
+          </div>
+
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">잔여 예수금</div>
+            <div id="kpiCash" class="text-[15px] font-extrabold text-slate-100 mt-1 tabular-nums no-wrap">$0.00</div>
+            <div id="kpiCashSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">4주 기준 약 0.0회 여력</div>
+          </div>
+
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">운영금 대비 수익률</div>
+            <div id="kpiCapReturn" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">0.00%</div>
+            <div id="kpiCapReturnSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">총손익 $0.00 / $0.00</div>
+          </div>
+
+          <div class="surface-card p-3 overflow-hidden">
+            <div class="text-[11px] font-bold text-slate-400 no-wrap">실현손익 · 실현손익률</div>
+            <div id="kpiRealized" class="text-[15px] font-extrabold text-slate-200 mt-1 tabular-nums no-wrap">$0.00 (0.00%)</div>
+            <div id="kpiRealizedSub" class="text-[11px] text-slate-400 mt-1 tabular-nums truncate">투자원금 $0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 일일 매수·매도 체결 결과 입력 폼 -->
+      <section id="sec-trade" aria-label="일일 체결 결과 입력" class="section-anchor surface-card p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-emerald-400 rounded-full shrink-0"></span>
+              <span id="txFormTickerLabel">일일 매수 · 매도 체결 결과 입력</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">반영 즉시 평단가·잔고·다음 날 주문표가 자동 갱신됩니다.</p>
+          </div>
+
+          <!-- 빠른 채우기 보조 버튼 (실수 방지 · 입력 편의) -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="quickFillTx('curPrice')" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 transition no-wrap cursor-pointer">현재가 채우기</button>
+            <button type="button" onclick="quickFillTx('targetQty')" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 transition no-wrap cursor-pointer">일일목표 수량</button>
+            <button type="button" onclick="quickFillTx('sellAll')" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700/60 text-[11px] font-bold text-emerald-300 transition no-wrap cursor-pointer">전량익절 채우기</button>
+          </div>
         </div>
 
         <div class="input-grid">
           <div class="form-field">
-            <label for="txDate" class="text-xs font-bold text-slate-600 mb-1">거래일자</label>
+            <label for="txDate" class="text-xs font-bold text-slate-300 mb-1">거래일자</label>
             <input id="txDate" type="date" class="form-control tabular-nums" />
           </div>
 
           <div class="form-field">
-            <label for="txType" class="text-xs font-bold text-slate-600 mb-1">매매구분</label>
+            <label for="txType" class="text-xs font-bold text-slate-300 mb-1">매매구분</label>
             <select id="txType" class="form-control font-bold" onchange="updateTxPreview()">
               <option value="BUY">매수 (LOC / 지정가)</option>
               <option value="SELL_PART">부분매도 (수동)</option>
@@ -577,55 +671,58 @@
           </div>
 
           <div class="form-field">
-            <label for="txPrice" class="text-xs font-bold text-slate-600 mb-1">체결단가 ($)</label>
+            <label for="txPrice" class="text-xs font-bold text-slate-300 mb-1">체결단가 ($)</label>
             <input id="txPrice" type="number" step="0.01" min="0.01" placeholder="예: 47.50" class="form-control font-bold tabular-nums" oninput="updateTxPreview()" />
           </div>
 
           <div class="form-field">
-            <label for="txQty" class="text-xs font-bold text-slate-600 mb-1">체결수량 (주)</label>
+            <label for="txQty" class="text-xs font-bold text-slate-300 mb-1">체결수량 (주)</label>
             <input id="txQty" type="number" step="1" min="1" placeholder="예: 4" class="form-control font-bold tabular-nums" oninput="updateTxPreview()" />
           </div>
 
           <div class="form-field">
-            <label class="text-xs font-bold text-slate-600 mb-1">적용 원칙</label>
-            <input type="text" readonly value="1.0 + 더블링" title="변형 1.0과 4.0은 제거되고 단일 원칙만 적용됩니다" class="form-control font-extrabold text-indigo-700 text-center" />
+            <label class="text-xs font-bold text-slate-300 mb-1">적용 원칙</label>
+            <input type="text" readonly value="1.0 + 더블링" title="단일 원칙만 적용됩니다" class="form-control font-extrabold text-sky-300 text-center" />
           </div>
 
           <div class="form-field">
-            <label class="text-xs font-bold text-slate-600 mb-1">예상 체결금액 · 원금 대비</label>
-            <div id="txPreviewBox" class="h-[44px] px-3 rounded-[10px] bg-slate-50 border border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700 tabular-nums">
+            <label class="text-xs font-bold text-slate-300 mb-1">예상 체결금액 · 원금 대비</label>
+            <div id="txPreviewBox" class="h-[44px] px-3 rounded-[10px] bg-[#0d1526] border border-slate-700/80 flex items-center justify-between text-xs font-bold text-slate-200 tabular-nums">
               <span>$0.00</span>
-              <span class="text-blue-600">원금 대비 0.0%</span>
+              <span class="text-sky-400">원금 대비 0.0%</span>
             </div>
           </div>
         </div>
 
-        <div class="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <input id="txMemo" type="text" placeholder="메모 (예: 평단 LOC 2주 + 큰수 LOC 2주 전량 체결 / 더블링 체결)" class="form-control flex-1" />
-          <button type="button" onclick="addTransaction()" class="h-[44px] px-6 rounded-[10px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition shrink-0 no-wrap cursor-pointer">
+        <!-- 저장 전 실시간 확인 요약 (실수 방지) -->
+        <div id="txConfirmSummary" class="hidden rounded-xl bg-sky-950/40 border border-sky-800/60 px-3 py-2 text-xs text-sky-200 flex flex-wrap items-center justify-between gap-2 tabular-nums"></div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input id="txMemo" type="text" placeholder="메모 (예: 평단 LOC 2주 + 큰수 LOC 2주 / 더블링 체결)" class="form-control flex-1" />
+          <button type="button" onclick="addTransaction()" class="min-h-[44px] px-6 rounded-[10px] bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition shrink-0 no-wrap cursor-pointer">
             + 체결 내역 반영
           </button>
         </div>
       </section>
 
-      <!-- 5. 누적 매매 일지 테이블 (사이클 드롭다운 필터 + 날짜 인라인 수정 포함) -->
-      <section aria-label="누적 매매 일지" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <!-- 4. 누적 매매 일지 테이블 (진행중 사이클 기본 선택 + 날짜 인라인 수정) -->
+      <section id="sec-journal" aria-label="누적 매매 일지" class="section-anchor surface-card overflow-hidden">
+        <div class="px-3.5 sm:px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <h2 id="journalSectionTitle" class="text-sm font-extrabold text-slate-800">누적 매매 일지</h2>
-            <span id="logCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 tabular-nums">0건</span>
+            <h2 id="journalSectionTitle" class="text-sm font-extrabold text-slate-100">누적 매매 일지</h2>
+            <span id="logCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700 tabular-nums">0건</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5">
-              <label for="cycleFilterSelect" class="text-xs font-bold text-slate-500 no-wrap">사이클 보기</label>
-              <select id="cycleFilterSelect" onchange="changeCycleFilter(this.value)" class="h-8 px-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-white text-xs font-extrabold text-slate-800 outline-none focus:border-blue-600 tabular-nums cursor-pointer">
+              <label for="cycleFilterSelect" class="text-xs font-bold text-slate-400 no-wrap">사이클</label>
+              <select id="cycleFilterSelect" onchange="changeCycleFilter(this.value)" class="min-h-[36px] px-2.5 rounded-lg border border-slate-700 bg-[#0d1526] hover:bg-slate-800 text-xs font-extrabold text-slate-100 outline-none focus:border-sky-400 tabular-nums cursor-pointer">
                 <option value="ALL">전체 사이클</option>
               </select>
             </div>
 
-            <button type="button" onclick="clearCurrentTickerLogs()" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition no-wrap cursor-pointer">
-              현재 종목 일지 초기화
+            <button type="button" onclick="clearCurrentTickerLogs()" class="min-h-[36px] px-3 py-1 rounded-lg border border-rose-500/35 bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 text-xs font-bold transition no-wrap cursor-pointer">
+              일지 초기화
             </button>
           </div>
         </div>
@@ -633,7 +730,7 @@
         <div class="table-wrap">
           <table id="journalTable" class="w-full text-xs border-collapse">
             <thead>
-              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr class="bg-[#0d1526] text-slate-400 border-b border-slate-800">
                 <th class="py-3 px-3 font-extrabold text-center no-wrap" style="min-width:190px; width:190px;">사이클 · No / 날짜</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">구분</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">체결가</th>
@@ -644,65 +741,196 @@
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">진행 회차</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">잔여예수금</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">실현손익</th>
-                <th class="py-3 px-3 font-extrabold text-center no-wrap" style="min-width:175px; width:175px;">메모 (클릭 전체보기)</th>
+                <th class="py-3 px-3 font-extrabold text-center no-wrap" style="min-width:175px; width:175px;">메모 (탭 전체보기)</th>
                 <th class="py-3 px-3 font-extrabold text-center no-wrap">삭제</th>
               </tr>
             </thead>
-            <tbody id="txTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="txTableBody" class="divide-y divide-slate-800/80 tabular-nums"></tbody>
           </table>
         </div>
+      </section>
+
+      <!-- 5. 기초 운용 설정 (분할·일일목표·최근종가 + 접이식 원금/비중/환율 설정) -->
+      <section id="sec-config" aria-label="기초 운용 설정" class="section-anchor surface-card p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <h2 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-indigo-400 rounded-full shrink-0"></span>
+            <span id="activeTickerSectionTitle">기초 운용 설정 (직접 입력 · 즉시 반영)</span>
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 분할수 선택 버튼 (20분할 / 40분할) -->
+            <div class="inline-flex items-center rounded-xl bg-[#0d1526] p-1 border border-slate-800 text-xs">
+              <span class="text-slate-400 font-semibold px-2 no-wrap">분할</span>
+              <button type="button" id="split20Btn" onclick="selectSplitPreset(20)" class="min-h-[34px] px-3 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition no-wrap cursor-pointer">
+                20분할
+              </button>
+              <button type="button" id="split40Btn" onclick="selectSplitPreset(40)" class="min-h-[34px] px-3 py-1 rounded-lg font-extrabold bg-sky-600 text-white shadow-xs transition no-wrap cursor-pointer">
+                40분할
+              </button>
+            </div>
+
+            <!-- 일일 목표 수량 스테퍼 -->
+            <div id="fixedQtyStepper" class="inline-flex items-center bg-[#0d1526] border border-slate-800 rounded-xl px-2 py-1 text-xs">
+              <span class="text-slate-400 font-semibold mr-2 no-wrap">일일목표</span>
+              <button type="button" onclick="changeTargetQty(-1)" aria-label="목표 수량 1주 감소" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 font-extrabold text-slate-200 hover:bg-slate-700 active:scale-95 transition cursor-pointer">-</button>
+              <span id="targetQtyDisplay" class="px-3 font-extrabold text-sky-300 tabular-nums no-wrap">4주</span>
+              <button type="button" onclick="changeTargetQty(1)" aria-label="목표 수량 1주 증가" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 font-extrabold text-slate-200 hover:bg-slate-700 active:scale-95 transition cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 최근 종가 (박스 하단 이탈 판정 기준) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0d1526] border border-slate-800 rounded-xl p-3">
+          <div>
+            <label for="prevCloseInput" class="text-xs font-extrabold text-violet-300" title="가장 최근 마감된 정규장 종가 (외곽 박스 하단 이탈 여부 판정 기준)">최근 종가 ($)</label>
+            <p class="text-[11px] text-slate-400 mt-0.5">외곽 박스 하단 이탈 판정 기준 · 시세 조회 시 자동 갱신</p>
+          </div>
+          <input id="prevCloseInput" type="text" inputmode="decimal" class="form-control sm:w-36 font-extrabold text-violet-300 tabular-nums px-3 text-sm text-right" value="0.00" onchange="updatePrevClose()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); updatePrevClose(); }" />
+        </div>
+
+        <!-- 원금 · 비중 · 환율 상세 설정 (접이식 · 기본 접힘으로 깔끔하게) -->
+        <details id="advancedConfigDetails" class="collapsible-panel rounded-xl bg-[#0d1526] border border-slate-800">
+          <summary class="px-3.5 py-3 flex items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="font-extrabold text-slate-200 no-wrap">원금 · 비중 · 환율 상세 설정</span>
+              <span id="configSummaryBadge" class="text-[11px] text-slate-400 tabular-nums truncate">비중 100% · $7,485.03 · 1,336원</span>
+            </div>
+            <span class="chev text-slate-400 text-xs font-bold shrink-0">▼</span>
+          </summary>
+
+          <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80">
+            <div class="config-grid">
+              <div class="form-field">
+                <label for="cfgTicker" class="text-[11px] font-bold text-slate-400 mb-1 no-wrap">종목 (Ticker)</label>
+                <input id="cfgTicker" type="text" maxlength="12" class="form-control uppercase font-extrabold text-sky-300 px-2.5 text-sm text-center" value="SOXL" onchange="updateBasicConfig('ticker')" />
+              </div>
+
+              <div class="form-field">
+                <label for="cfgAllocPct" class="text-[11px] font-bold text-indigo-300 mb-1 no-wrap">투자 비중 (%)</label>
+                <div class="flex gap-1.5">
+                  <input id="cfgAllocPct" type="number" step="0.1" min="0" max="100" class="form-control font-extrabold text-indigo-300 tabular-nums px-2 text-sm text-center" value="100" onchange="updateBasicConfig('allocPct')" />
+                  <button type="button" onclick="applyAllocationToTicker()" title="총 투자원금 × 투자 비중(%)으로 투자운영금 재계산" class="min-h-[44px] px-3 rounded-[10px] bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0 transition no-wrap cursor-pointer">
+                    적용
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="cfgKrw" class="text-[11px] font-bold text-slate-400 mb-1 no-wrap">투자운영금 (원 · 자동)</label>
+                <input id="cfgKrw" type="text" readonly title="총 투자원금 × 투자 비중(%)으로 자동 계산됩니다" class="form-control font-bold tabular-nums px-2.5 text-sm text-center" value="10,000,000" />
+              </div>
+
+              <div class="form-field">
+                <label for="cfgRate" class="text-[11px] font-bold text-slate-400 mb-1 no-wrap">적용환율 (원/$)</label>
+                <input id="cfgRate" type="text" inputmode="decimal" class="form-control font-bold tabular-nums px-2.5 text-sm text-center" value="1,336" oninput="formatDecimalCommaInput(this)" onchange="updateBasicConfig('rate')" />
+              </div>
+
+              <div class="form-field">
+                <label for="cfgUsd" class="text-[11px] font-bold text-slate-400 mb-1 no-wrap">달러원금 ($)</label>
+                <input id="cfgUsd" type="text" inputmode="decimal" class="form-control font-extrabold text-sky-300 tabular-nums px-2.5 text-sm text-center" value="7,485.03" oninput="formatDecimalCommaInput(this)" onchange="updateBasicConfig('usd')" />
+              </div>
+
+              <div class="form-field">
+                <label for="cfgSplitDailySummary" class="text-[11px] font-bold text-slate-400 mb-1 no-wrap">분할수 / 일일매수</label>
+                <input id="cfgSplitDailySummary" type="text" readonly title="상단 분할선택(20/40) 및 일일목표 매수수량이 자동 표시됩니다" class="form-control font-extrabold text-sky-300 tabular-nums px-2.5 text-sm text-center" value="40 / 4주" />
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
     </div>
 
   </main>
 
+  <!-- 하단 섹션 이동 앵커 내비게이션 -->
+  <nav id="bottomNavBar" aria-label="빠른 섹션 이동" class="bottom-nav">
+    <div id="bottomNavOverview" class="max-w-2xl mx-auto px-2 py-1 grid grid-cols-3 gap-1">
+      <button type="button" data-target="sec-ov-capital" onclick="scrollToSection('sec-ov-capital')" class="bottom-nav-btn active">
+        <span class="text-sm leading-none">₩</span>
+        <span>원금배분</span>
+      </button>
+      <button type="button" data-target="sec-ov-kpi" onclick="scrollToSection('sec-ov-kpi')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">▦</span>
+        <span>요약지표</span>
+      </button>
+      <button type="button" data-target="sec-ov-table" onclick="scrollToSection('sec-ov-table')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">☰</span>
+        <span>종목현황</span>
+      </button>
+    </div>
+
+    <div id="bottomNavTicker" class="hidden max-w-2xl mx-auto px-2 py-1 grid grid-cols-5 gap-1">
+      <button type="button" data-target="sec-today" onclick="scrollToSection('sec-today')" class="bottom-nav-btn active">
+        <span class="text-sm leading-none">◎</span>
+        <span>오늘주문</span>
+      </button>
+      <button type="button" data-target="sec-status" onclick="scrollToSection('sec-status')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">▦</span>
+        <span>보유현황</span>
+      </button>
+      <button type="button" data-target="sec-trade" onclick="scrollToSection('sec-trade')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">＋</span>
+        <span>체결입력</span>
+      </button>
+      <button type="button" data-target="sec-journal" onclick="scrollToSection('sec-journal')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">☰</span>
+        <span>매매일지</span>
+      </button>
+      <button type="button" data-target="sec-config" onclick="scrollToSection('sec-config')" class="bottom-nav-btn">
+        <span class="text-sm leading-none">⚙</span>
+        <span>운용설정</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- 모달 1: 사용자 계정 로그인 / 회원가입 / 프로필 -->
-  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+  <div id="authModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+    <div class="bg-[#111a2e] rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-[#0b1120] border-b border-slate-800 text-white flex items-center justify-between">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 block">Cloud Sync Account</span>
           <h3 id="authModalTitle" class="font-extrabold text-base">사용자 로그인 · 클라우드 동기화</h3>
         </div>
-        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
+        <button type="button" onclick="closeAuthModal()" aria-label="닫기" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-2xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
       </div>
 
       <!-- 비로그인 상태 뷰 -->
       <div id="authLoggedOutBody" class="p-5 space-y-4">
-        <button type="button" onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-extrabold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
+        <button type="button" onclick="signInWithGoogle()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition cursor-pointer">
           <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
           Google 계정으로 계속하기
         </button>
 
         <div class="relative flex items-center justify-center">
-          <div class="border-t border-slate-200 w-full"></div>
-          <span class="bg-white px-2.5 text-[11px] font-bold text-slate-400 no-wrap">또는 이메일로 로그인</span>
-          <div class="border-t border-slate-200 w-full"></div>
+          <div class="border-t border-slate-700 w-full"></div>
+          <span class="bg-[#111a2e] px-2.5 text-[11px] font-bold text-slate-400 no-wrap">또는 이메일로 로그인</span>
+          <div class="border-t border-slate-700 w-full"></div>
         </div>
 
         <div class="space-y-3">
           <div>
-            <label for="authEmailInput" class="block text-xs font-extrabold text-slate-700 mb-1">이메일 주소</label>
+            <label for="authEmailInput" class="block text-xs font-extrabold text-slate-300 mb-1">이메일 주소</label>
             <input id="authEmailInput" type="email" autocomplete="email" placeholder="example@gmail.com" class="form-control" />
           </div>
           <div>
-            <label for="authPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1">비밀번호 (6자 이상)</label>
+            <label for="authPasswordInput" class="block text-xs font-extrabold text-slate-300 mb-1">비밀번호 (6자 이상)</label>
             <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="••••••••" class="form-control" onkeydown="if(event.key==='Enter'){ event.preventDefault(); signInWithEmail(); }" />
           </div>
         </div>
 
-        <div id="authErrorBox" class="hidden rounded-xl p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+        <div id="authErrorBox" class="hidden rounded-xl p-3 bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-bold"></div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="signInWithEmail()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+          <button type="button" onclick="signInWithEmail()" class="min-h-[44px] py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition cursor-pointer">
             이메일 로그인
           </button>
-          <button type="button" onclick="registerWithEmail()" class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-extrabold transition cursor-pointer">
+          <button type="button" onclick="registerWithEmail()" class="min-h-[44px] py-2.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold transition cursor-pointer">
             신규 회원가입
           </button>
         </div>
         <div class="text-right pt-1">
-          <button type="button" onclick="resetPassword()" class="text-[11px] text-slate-500 hover:text-blue-600 underline cursor-pointer">
+          <button type="button" onclick="resetPassword()" class="text-[11px] text-slate-400 hover:text-sky-300 underline cursor-pointer">
             비밀번호를 잊으셨나요? (재설정 메일 받기)
           </button>
         </div>
@@ -710,23 +938,23 @@
 
       <!-- 로그인 완료 상태 뷰 -->
       <div id="authLoggedInBody" class="hidden p-5 space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1">
-          <div class="text-[11px] font-extrabold text-emerald-700">클라우드 실시간 동기화 중</div>
-          <div id="authUserEmailDisplay" class="text-sm font-extrabold text-slate-900 break-all"></div>
-          <div id="authLastSyncDisplay" class="text-[11px] text-slate-500">개인별 고유 경로에 자동 저장됩니다.</div>
+        <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-3.5 space-y-1">
+          <div class="text-[11px] font-extrabold text-emerald-400">클라우드 실시간 동기화 중</div>
+          <div id="authUserEmailDisplay" class="text-sm font-extrabold text-white break-all"></div>
+          <div id="authLastSyncDisplay" class="text-[11px] text-slate-400">개인별 고유 경로에 자동 저장됩니다.</div>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="forceSyncNow()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+          <button type="button" onclick="forceSyncNow()" class="min-h-[42px] px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-100 cursor-pointer">
             지금 동기화
           </button>
-          <button type="button" onclick="exportStateJson()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer">
+          <button type="button" onclick="exportStateJson()" class="min-h-[42px] px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-100 cursor-pointer">
             데이터 내보내기
           </button>
-          <button type="button" onclick="importStateJson()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-extrabold text-amber-800 cursor-pointer">
+          <button type="button" onclick="importStateJson()" class="min-h-[42px] px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs font-extrabold text-amber-300 cursor-pointer">
             데이터 복원
           </button>
-          <button type="button" onclick="signOutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">
+          <button type="button" onclick="signOutUser()" class="min-h-[42px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">
             로그아웃
           </button>
         </div>
@@ -735,77 +963,77 @@
   </div>
 
   <!-- 모달 2: 신규 종목 추가 -->
-  <div id="addTickerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAddTickerModal()">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+  <div id="addTickerModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeAddTickerModal()">
+    <div class="bg-[#111a2e] rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-[#0b1120] border-b border-slate-800 text-white flex items-center justify-between">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">Add New Ticker</span>
           <h3 class="font-extrabold text-base">새 무한매수 종목 추가</h3>
         </div>
-        <button type="button" onclick="closeAddTickerModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
+        <button type="button" onclick="closeAddTickerModal()" aria-label="닫기" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-2xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
       </div>
 
       <div class="p-5 space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div class="form-field">
-            <label for="newTickerSymbol" class="text-xs font-extrabold text-slate-700 mb-1">종목 티커 (Ticker)</label>
-            <input id="newTickerSymbol" type="text" maxlength="12" placeholder="예: SOXL, TQQQ" class="form-control uppercase font-extrabold text-blue-700" />
+            <label for="newTickerSymbol" class="text-xs font-extrabold text-slate-300 mb-1">종목 티커 (Ticker)</label>
+            <input id="newTickerSymbol" type="text" maxlength="12" placeholder="예: SOXL, TQQQ" class="form-control uppercase font-extrabold text-sky-300" />
           </div>
           <div class="form-field">
-            <label for="newTickerAllocPct" class="text-xs font-extrabold text-indigo-700 mb-1">투자 비중 (%)</label>
-            <input id="newTickerAllocPct" type="number" step="0.1" min="0" max="100" value="50" class="form-control font-extrabold text-indigo-700 tabular-nums" oninput="updateNewTickerCalcKrw()" />
+            <label for="newTickerAllocPct" class="text-xs font-extrabold text-indigo-300 mb-1">투자 비중 (%)</label>
+            <input id="newTickerAllocPct" type="number" step="0.1" min="0" max="100" value="50" class="form-control font-extrabold text-indigo-300 tabular-nums" oninput="updateNewTickerCalcKrw()" />
           </div>
         </div>
 
         <div class="form-field">
-          <label for="newTickerCalcKrw" class="text-xs font-extrabold text-slate-700 mb-1">계산된 투자운영금 (원 · 수정불가)</label>
+          <label for="newTickerCalcKrw" class="text-xs font-extrabold text-slate-300 mb-1">계산된 투자운영금 (원 · 자동)</label>
           <input id="newTickerCalcKrw" type="text" readonly class="form-control font-bold tabular-nums" value="5,000,000" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div class="form-field">
-            <label for="newTickerSplits" class="text-xs font-extrabold text-slate-700 mb-1">분할수 선택</label>
+            <label for="newTickerSplits" class="text-xs font-extrabold text-slate-300 mb-1">분할수 선택</label>
             <select id="newTickerSplits" class="form-control font-bold tabular-nums">
               <option value="20">20분할</option>
               <option value="40" selected>40분할</option>
             </select>
           </div>
           <div class="form-field">
-            <label for="newTickerTargetQty" class="text-xs font-extrabold text-slate-700 mb-1">일일 목표 수량 (주)</label>
+            <label for="newTickerTargetQty" class="text-xs font-extrabold text-slate-300 mb-1">일일 목표 수량 (주)</label>
             <input id="newTickerTargetQty" type="number" min="1" max="1000" value="4" class="form-control font-bold tabular-nums" />
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeAddTickerModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer">취소</button>
-          <button type="button" onclick="confirmAddTicker()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">+ 종목 추가하기</button>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="closeAddTickerModal()" class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-slate-800 cursor-pointer">취소</button>
+          <button type="button" onclick="confirmAddTicker()" class="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer">+ 종목 추가하기</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- 모달 3: 실시간 시세 API 설정 -->
-  <div id="apiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeApiModal()">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+  <div id="apiModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeApiModal()">
+    <div class="bg-[#111a2e] rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-[#0b1120] border-b border-slate-800 text-white flex items-center justify-between">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 block">Live Quote API</span>
           <h3 class="font-extrabold text-base">실시간 시세 API 설정 (개인 키)</h3>
         </div>
-        <button type="button" onclick="closeApiModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
+        <button type="button" onclick="closeApiModal()" aria-label="닫기" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-2xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
       </div>
 
       <div class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-extrabold text-slate-700 mb-2">데이터 제공사 선택</label>
+          <label class="block text-xs font-extrabold text-slate-300 mb-2">데이터 제공사 선택</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="provTwelveBtn" onclick="selectProvider('twelvedata')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
+            <button type="button" id="provTwelveBtn" onclick="selectProvider('twelvedata')" class="min-h-[54px] py-2 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
               Twelve Data<br><span class="text-[10px] font-medium opacity-80">기본 · 무료</span>
             </button>
-            <button type="button" id="provFinnhubBtn" onclick="selectProvider('finnhub')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
+            <button type="button" id="provFinnhubBtn" onclick="selectProvider('finnhub')" class="min-h-[54px] py-2 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
               Finnhub<br><span class="text-[10px] font-medium opacity-80">무료 플랜</span>
             </button>
-            <button type="button" id="provNoneBtn" onclick="selectProvider('none')" class="py-2.5 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
+            <button type="button" id="provNoneBtn" onclick="selectProvider('none')" class="min-h-[54px] py-2 px-2 rounded-xl border text-xs font-extrabold text-center transition cursor-pointer">
               사용 안 함<br><span class="text-[10px] font-medium opacity-80">수동 입력</span>
             </button>
           </div>
@@ -813,25 +1041,25 @@
 
         <div id="apiKeyInputSection" class="space-y-2 transition-opacity">
           <div class="flex items-center justify-between">
-            <label for="apiKeyInput" class="text-xs font-extrabold text-slate-700">본인 API Key 입력</label>
-            <a id="apiHelpLink" href="https://twelvedata.com/pricing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-600 hover:underline font-bold">무료 키 발급받기 ↗</a>
+            <label for="apiKeyInput" class="text-xs font-extrabold text-slate-300">본인 API Key 입력</label>
+            <a id="apiHelpLink" href="https://twelvedata.com/pricing" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-400 hover:underline font-bold">무료 키 발급받기 ↗</a>
           </div>
           <div class="flex gap-2">
             <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Twelve Data API Key 입력" class="form-control flex-1 font-mono text-xs" />
-            <button type="button" id="toggleKeyBtn" onclick="toggleApiKeyVisibility()" class="px-3 h-[44px] rounded-[10px] border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 shrink-0 cursor-pointer">
+            <button type="button" id="toggleKeyBtn" onclick="toggleApiKeyVisibility()" class="px-3 min-h-[44px] rounded-[10px] border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 shrink-0 cursor-pointer">
               표시
             </button>
           </div>
-          <p id="apiProviderDesc" class="text-[11px] text-slate-500 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스판정용 일봉, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
+          <p id="apiProviderDesc" class="text-[11px] text-slate-400 leading-relaxed">Twelve Data 무료 키는 일 800회 호출 및 미국 ETF/주식 정규장·프리마켓·애프터마켓(시간외) 실시간 시세와 최근 종가, 박스판정용 일봉, USD/KRW 환율을 지원합니다. 로그인 시 본인 클라우드 계정에 저장됩니다.</p>
         </div>
 
         <div id="apiTestResult" class="hidden rounded-xl p-3 text-xs font-bold"></div>
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="testApiConnection()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 transition cursor-pointer">
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="testApiConnection()" class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-200 transition cursor-pointer">
             연결 테스트
           </button>
-          <button type="button" onclick="saveApiSettings()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+          <button type="button" onclick="saveApiSettings()" class="min-h-[42px] px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition cursor-pointer">
             API 설정 저장
           </button>
         </div>
@@ -840,25 +1068,25 @@
   </div>
 
   <!-- 모달 4: 매매 메모 전체보기 및 수정 -->
-  <div id="memoModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeMemoModal()">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+  <div id="memoModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeMemoModal()">
+    <div class="bg-[#111a2e] rounded-2xl max-w-md w-full shadow-2xl border border-slate-700 overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-[#0b1120] border-b border-slate-800 text-white flex items-center justify-between">
         <h3 class="font-extrabold text-sm">매매 메모 전체보기 · 수정</h3>
-        <button type="button" onclick="closeMemoModal()" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
+        <button type="button" onclick="closeMemoModal()" aria-label="닫기" class="w-9 h-9 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-2xl leading-none flex items-center justify-center cursor-pointer">&times;</button>
       </div>
       <div class="p-5 space-y-3">
-        <div id="memoTxMeta" class="text-xs font-bold text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 tabular-nums"></div>
-        <textarea id="memoModalTextarea" rows="5" placeholder="거래 당시 상황이나 주문 메모를 입력하세요." class="w-full p-3 rounded-xl border border-slate-300 text-sm text-slate-800 outline-none focus:border-blue-600" style="white-space: pre-wrap; word-break: break-word;"></textarea>
+        <div id="memoTxMeta" class="text-xs font-bold text-slate-300 bg-[#0d1526] px-3 py-2 rounded-xl border border-slate-800 tabular-nums"></div>
+        <textarea id="memoModalTextarea" rows="5" placeholder="거래 당시 상황이나 주문 메모를 입력하세요." class="w-full p-3 rounded-xl border border-slate-700 bg-[#0d1526] text-sm text-slate-100 outline-none focus:border-sky-400" style="white-space: pre-wrap; word-break: break-word;"></textarea>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeMemoModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer">닫기</button>
-          <button type="button" onclick="saveMemoEdit()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">메모 저장</button>
+          <button type="button" onclick="closeMemoModal()" class="min-h-[42px] px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-slate-800 cursor-pointer">닫기</button>
+          <button type="button" onclick="saveMemoEdit()" class="min-h-[42px] px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer">메모 저장</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 하단 토스트 알림 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity z-50 no-wrap"></div>
+  <!-- 하단 토스트 알림 (하단 내비게이션 위로 배치) -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity z-50 no-wrap max-w-[92vw] truncate"></div>
 
   <!-- Firebase SDK & 애플리케이션 스크립트 -->
   <script type="module">
@@ -1098,6 +1326,7 @@
     let isApplyingRemote = false;
     let cloudSaveTimer = null;
     let cloudReady = false; // 첫 클라우드 스냅샷 적용 전에는 클라우드에 쓰지 않는다 (빈 로컬 상태가 클라우드를 덮는 사고 방지)
+    let lastOpenPriceRefreshAt = 0; // 대시보드를 열 때 현재가 자동 갱신 (과호출 방지용 간격 체크)
 
     function isFirebaseConfigured() {
       return FIREBASE_CONFIG &&
@@ -1306,7 +1535,9 @@
                 cloudReady = true;
                 renderAll();
                 setCloudStatus('synced', '클라우드 동기화됨');
-                setTimeout(() => refreshAutoBoxes(false), 0);
+                // 로그인 후 클라우드에서 API 키·종목을 불러온 뒤 현재가를 새로 갱신한다.
+                // (저장된 옛 현재가가 그대로 보이는 문제 방지. 60초 간격 가드로 반복 호출 없음)
+                setTimeout(() => refreshPricesOnOpen(), 0);
               } finally {
                 isApplyingRemote = false;
               }
@@ -1488,11 +1719,11 @@
       return Math.round(Number(val) || 0).toLocaleString('ko-KR') + '원';
     }
 
-    // 한국 주식시장 수익률 색상 규칙 (+ 빨간색 / - 파란색)
+    // 한국 주식시장 수익률 색상 규칙 (+ 빨간색 / - 파란색 · 다크모드 고대비)
     function getProfitColorClass(val) {
-      if (val > 0.000001) return 'text-rose-600';
-      if (val < -0.000001) return 'text-blue-600';
-      return 'text-slate-800';
+      if (val > 0.000001) return 'text-rose-400';
+      if (val < -0.000001) return 'text-sky-400';
+      return 'text-slate-200';
     }
 
     function formatKrwInput(el) {
@@ -1536,7 +1767,7 @@
 
     function renderCapBadge(isCapped) {
       if (!isCapped) return '';
-      return `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold no-wrap" title="매수가가 매도가 이상이면 자전거래 의심으로 거절되므로 최저 매도가 - $0.01로 자동 제한되었습니다">자전방지 상한적용</span>`;
+      return `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold no-wrap" title="매수가가 매도가 이상이면 자전거래 의심으로 거절되므로 최저 매도가 - $0.01로 자동 제한되었습니다">자전방지 상한적용</span>`;
     }
 
     function computePortfolio(tickerObj) {
@@ -1770,12 +2001,12 @@
       const isOverview = state.activeView === 'OVERVIEW';
 
       const ovBtnClass = isOverview
-        ? 'bg-indigo-600 text-white shadow-xs font-extrabold'
-        : 'bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white font-semibold';
+        ? 'bg-indigo-600 text-white border border-indigo-400/50 shadow-xs font-extrabold'
+        : 'bg-slate-800/90 text-slate-300 border border-slate-700/80 hover:bg-slate-700 hover:text-white font-semibold';
 
       let html = `
-        <button type="button" onclick="switchView('OVERVIEW')" class="px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 no-wrap cursor-pointer ${ovBtnClass}">
-          <span>📊 종합 투자현황</span>
+        <button type="button" onclick="switchView('OVERVIEW')" class="min-h-[34px] px-3 py-1 rounded-lg text-xs transition flex items-center gap-1.5 no-wrap cursor-pointer ${ovBtnClass}">
+          <span>📊 종합</span>
         </button>
       `;
 
@@ -1783,22 +2014,22 @@
         const isActive = state.activeView === t.id;
         const p = computePortfolio(t);
         const btnClass = isActive
-          ? 'bg-blue-600 text-white shadow-xs font-extrabold'
-          : 'bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white font-semibold';
+          ? 'bg-sky-600 text-white border border-sky-400/50 shadow-xs font-extrabold'
+          : 'bg-slate-800/90 text-slate-300 border border-slate-700/80 hover:bg-slate-700 hover:text-white font-semibold';
         const badgeClass = isActive
           ? 'bg-white/20 text-white'
-          : 'bg-slate-800 text-slate-300';
+          : 'bg-slate-900 text-slate-300';
         const allocPct = Number(t.config.allocPct) || 0;
 
         const closeBtn = state.tickers.length > 1
-          ? `<span onclick="event.stopPropagation(); deleteTicker('${t.id}')" title="종목 삭제" class="ml-0.5 px-1 rounded hover:bg-rose-500/80 text-white/75 hover:text-white font-bold">×</span>`
+          ? `<span onclick="event.stopPropagation(); deleteTicker('${t.id}')" title="종목 삭제" class="ml-0.5 px-1.5 py-0.5 rounded hover:bg-rose-500/80 text-white/75 hover:text-white font-bold">×</span>`
           : '';
 
         return `
-          <button type="button" onclick="switchView('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 no-wrap cursor-pointer ${btnClass}">
+          <button type="button" onclick="switchView('${t.id}')" class="min-h-[34px] px-3 py-1 rounded-lg text-xs transition flex items-center gap-1.5 no-wrap cursor-pointer ${btnClass}">
             <span>${escapeHtml(t.config.ticker)}</span>
             <span class="text-[10px] opacity-85 tabular-nums">${allocPct}%</span>
-            <span class="px-1.5 py-0.2 rounded-md text-[10px] tabular-nums ${badgeClass}">${p.totalQty}주</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] tabular-nums ${badgeClass}">${p.totalQty}주</span>
             ${closeBtn}
           </button>
         `;
@@ -1847,18 +2078,18 @@
         const realRetSign = p.realizedReturnPct > 0 ? '+' : '';
 
         return `
-          <tr onclick="switchView('${t.id}')" class="hover:bg-indigo-50/50 transition cursor-pointer">
-            <td class="py-3 px-3 text-center font-extrabold text-blue-700 no-wrap">${escapeHtml(cfg.ticker)}</td>
-            <td class="py-3 px-3 text-center font-bold text-indigo-700 no-wrap">${allocPct.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right font-semibold text-slate-700 no-wrap">${fmtUsd(cfg.usdCapital)}</td>
-            <td class="py-3 px-3 text-right font-bold text-slate-800 no-wrap">${fmtUsd(p.curPrice)}</td>
-            <td class="py-3 px-3 text-right font-bold text-slate-900 no-wrap">${p.totalQty.toLocaleString()}주</td>
-            <td class="py-3 px-3 text-right font-semibold text-blue-600 no-wrap">${fmtUsd(p.avgPrice)}</td>
+          <tr onclick="switchView('${t.id}')" class="hover:bg-slate-800/60 transition cursor-pointer">
+            <td class="py-3 px-3 text-center font-extrabold text-sky-300 no-wrap sticky left-0 bg-[#111a2e] z-10">${escapeHtml(cfg.ticker)}</td>
+            <td class="py-3 px-3 text-center font-bold text-indigo-300 no-wrap">${allocPct.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-300 no-wrap">${fmtUsd(cfg.usdCapital)}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-100 no-wrap">${fmtUsd(p.curPrice)}</td>
+            <td class="py-3 px-3 text-right font-bold text-white no-wrap">${p.totalQty.toLocaleString()}주</td>
+            <td class="py-3 px-3 text-right font-semibold text-sky-300 no-wrap">${fmtUsd(p.avgPrice)}</td>
             <td class="py-3 px-3 text-right font-bold ${pnlColor} no-wrap">${pnlSign}${fmtUsd(p.evalPnL)} (${pnlSign}${p.evalPct.toFixed(2)}%)</td>
-            <td class="py-3 px-3 text-right font-medium text-slate-700 no-wrap">${fmtUsd(p.cash)}</td>
+            <td class="py-3 px-3 text-right font-medium text-slate-300 no-wrap">${fmtUsd(p.cash)}</td>
             <td class="py-3 px-3 text-right font-extrabold ${capRetColor} no-wrap">${capRetSign}${p.capitalReturnPct.toFixed(2)}%</td>
             <td class="py-3 px-3 text-right font-bold ${realColor} no-wrap">${realSign}${fmtUsd(p.realizedPnL)} (${realRetSign}${p.realizedReturnPct.toFixed(2)}%)</td>
-            <td class="py-3 px-3 text-center font-bold text-indigo-600 no-wrap" title="잔액 ${p.cashPct.toFixed(1)}%">${p.round.toFixed(2)}회</td>
+            <td class="py-3 px-3 text-center font-bold text-indigo-300 no-wrap" title="잔액 ${p.cashPct.toFixed(1)}%">${p.round.toFixed(2)}회</td>
           </tr>
         `;
       }).join('');
@@ -1875,7 +2106,7 @@
         barEl.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
       } else {
         warnEl.classList.add('hidden');
-        barEl.className = 'h-full bg-indigo-600 rounded-full transition-all duration-300';
+        barEl.className = 'h-full bg-sky-500 rounded-full transition-all duration-300';
       }
       barEl.style.width = `${Math.min(100, Math.max(0, sumAllocPct))}%`;
 
@@ -1888,12 +2119,12 @@
 
       const ovEvalEl = document.getElementById('ovKpiEval');
       ovEvalEl.textContent = `${fmtUsd(sumEval)} (${evalPctSign}${totalEvalPct.toFixed(2)}%)`;
-      ovEvalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumEvalPnl)}`;
+      ovEvalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(sumEvalPnl)}`;
       document.getElementById('ovKpiEvalSub').textContent = `약 ${fmtKrw(sumEval * globalRate)}`;
 
       const ovEvalPnlEl = document.getElementById('ovKpiEvalPnl');
       ovEvalPnlEl.textContent = `${evalSign}${fmtUsd(sumEvalPnl)}`;
-      ovEvalPnlEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumEvalPnl)}`;
+      ovEvalPnlEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(sumEvalPnl)}`;
       document.getElementById('ovKpiEvalPnlSub').textContent = `약 ${fmtKrw(sumEvalPnl * globalRate)}`;
 
       document.getElementById('ovKpiCash').textContent = fmtUsd(sumCash);
@@ -1905,7 +2136,7 @@
       const sumTotalPnlSign = sumTotalPnL > 0 ? '+' : '';
       const ovCapRetEl = document.getElementById('ovKpiCapReturn');
       ovCapRetEl.textContent = `${sumCapSign}${sumCapReturnPct.toFixed(2)}%`;
-      ovCapRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumTotalPnL)}`;
+      ovCapRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(sumTotalPnL)}`;
       document.getElementById('ovKpiCapReturnSub').textContent = `총손익 ${sumTotalPnlSign}${fmtUsd(sumTotalPnL)} / ${fmtUsd(sumUsdCap)}`;
 
       // 실현손익률 = 총 실현손익 / 총 배정 투자원금
@@ -1914,11 +2145,11 @@
       const realPctSign = sumRealizedPct > 0 ? '+' : '';
       const ovRealEl = document.getElementById('ovKpiRealized');
       ovRealEl.textContent = `${realSign}${fmtUsd(sumRealized)} (${realPctSign}${sumRealizedPct.toFixed(2)}%)`;
-      ovRealEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(sumRealized)}`;
+      ovRealEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(sumRealized)}`;
       document.getElementById('ovKpiRealizedSub').textContent = `투자원금 ${fmtUsd(sumUsdCap)} · 약 ${fmtKrw(sumRealized * globalRate)}`;
 
       document.getElementById('ovTickerCountBadge').textContent = `${state.tickers.length}종목`;
-      document.getElementById('overviewTableBody').innerHTML = rowsHtml || `<tr><td colspan="11" class="py-8 text-center text-slate-400">등록된 종목이 없습니다. 우측 상단 [+ 종목 추가] 버튼을 눌러 시작해 주세요.</td></tr>`;
+      document.getElementById('overviewTableBody').innerHTML = rowsHtml || `<tr><td colspan="11" class="py-8 text-center text-slate-400">등록된 종목이 없습니다. 우측 상단 [+ 종목] 버튼을 눌러 시작해 주세요.</td></tr>`;
     }
 
     function renderAll() {
@@ -1931,20 +2162,22 @@
       if (state.activeView === 'OVERVIEW' || state.tickers.length === 0) {
         ovView.classList.remove('hidden');
         dtView.classList.add('hidden');
+        updateBottomNavVisibility();
         renderOverview();
         return;
       }
 
       ovView.classList.add('hidden');
       dtView.classList.remove('hidden');
+      updateBottomNavVisibility();
 
       const tickerObj = getActiveTickerObj();
       if (!tickerObj) return;
       const cfg = tickerObj.config;
       const p = computePortfolio(tickerObj);
 
-      document.getElementById('activeTickerSectionTitle').textContent = `${cfg.ticker} 기초 운용 설정 (직접 입력 · 즉시 반영)`;
-      document.getElementById('txFormTickerLabel').textContent = `${cfg.ticker} 일일 매수 · 매도 체결 결과 입력`;
+      document.getElementById('activeTickerSectionTitle').textContent = `${cfg.ticker} 기초 운용 설정`;
+      document.getElementById('txFormTickerLabel').textContent = `${cfg.ticker} 일일 매수 · 매도 체결 입력`;
       document.getElementById('journalSectionTitle').textContent = `${cfg.ticker} 누적 매매 일지`;
 
       document.getElementById('cfgTicker').value = cfg.ticker;
@@ -1956,15 +2189,20 @@
       document.getElementById('prevCloseInput').value = (Number(cfg.prevClose) || 0).toFixed(2);
       document.getElementById('currentPriceInput').value = Number(cfg.currentPrice).toFixed(2);
 
+      const cfgSummaryEl = document.getElementById('configSummaryBadge');
+      if (cfgSummaryEl) {
+        cfgSummaryEl.textContent = `비중 ${Number(cfg.allocPct) || 0}% · ${fmtUsd(cfg.usdCapital)} · 환율 ${formatDecimalNumber(cfg.exchangeRate, 0)}원`;
+      }
+
       // 분할수 20 / 40 선택 버튼 활성화 상태 갱신
       const split20Btn = document.getElementById('split20Btn');
       const split40Btn = document.getElementById('split40Btn');
       if (Number(cfg.splits) === 20) {
-        split20Btn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
-        split40Btn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
+        split20Btn.className = 'min-h-[34px] px-3 py-1 rounded-lg font-extrabold bg-sky-600 text-white shadow-xs transition no-wrap cursor-pointer';
+        split40Btn.className = 'min-h-[34px] px-3 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition no-wrap cursor-pointer';
       } else {
-        split40Btn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-blue-600 shadow-xs transition no-wrap cursor-pointer';
-        split20Btn.className = 'px-3 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900 transition no-wrap cursor-pointer';
+        split40Btn.className = 'min-h-[34px] px-3 py-1 rounded-lg font-extrabold bg-sky-600 text-white shadow-xs transition no-wrap cursor-pointer';
+        split20Btn.className = 'min-h-[34px] px-3 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition no-wrap cursor-pointer';
       }
       document.getElementById('targetQtyDisplay').textContent = cfg.targetQty + '주';
 
@@ -1978,7 +2216,7 @@
       const signPct = p.evalPct > 0 ? '+' : '';
       const signUsd = p.evalPnL > 0 ? '+' : '';
       evalEl.textContent = `${fmtUsd(p.curPrice)} (${signPct}${p.evalPct.toFixed(2)}%)`;
-      evalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.evalPnL)}`;
+      evalEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(p.evalPnL)}`;
       document.getElementById('kpiEvalSub').textContent = `손익 ${signUsd}${fmtUsd(p.evalPnL)} · 평가 ${fmtUsd(p.evalValue)}`;
 
       const estUnitCost = p.avgPrice > 0 ? p.avgPrice * cfg.targetQty : (cfg.usdCapital / cfg.splits);
@@ -1990,7 +2228,7 @@
       const capRetSign = p.capitalReturnPct > 0 ? '+' : '';
       const totPnlSign = p.totalCombinedPnL > 0 ? '+' : '';
       capRetEl.textContent = `${capRetSign}${p.capitalReturnPct.toFixed(2)}%`;
-      capRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.totalCombinedPnL)}`;
+      capRetEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(p.totalCombinedPnL)}`;
       document.getElementById('kpiCapReturnSub').textContent = `총손익 ${totPnlSign}${fmtUsd(p.totalCombinedPnL)} / ${fmtUsd(cfg.usdCapital)}`;
 
       // 실현손익률 = 실현손익 / 투자원금(달러원금)
@@ -1998,9 +2236,10 @@
       const rSign = p.realizedPnL > 0 ? '+' : '';
       const rPctSign = p.realizedReturnPct > 0 ? '+' : '';
       realEl.textContent = `${rSign}${fmtUsd(p.realizedPnL)} (${rPctSign}${p.realizedReturnPct.toFixed(2)}%)`;
-      realEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap text-center ${getProfitColorClass(p.realizedPnL)}`;
+      realEl.className = `text-[15px] font-extrabold mt-1 tabular-nums no-wrap ${getProfitColorClass(p.realizedPnL)}`;
       document.getElementById('kpiRealizedSub').textContent = `투자원금 ${fmtUsd(cfg.usdCapital)}`;
 
+      renderQuickHero(tickerObj, p);
       renderOrderCards(tickerObj, p);
       renderCycleFilterOptions(p.cycles);
       renderTable(p.rows);
@@ -2050,8 +2289,8 @@
 
       const btn10 = document.getElementById('takeProfit10Btn');
       const btn12 = document.getElementById('takeProfit12Btn');
-      const activeCls = 'px-2 py-0.5 rounded-md font-extrabold bg-emerald-500 text-white shadow-xs transition no-wrap cursor-pointer';
-      const idleCls = 'px-2 py-0.5 rounded-md font-bold text-slate-300 hover:text-white transition no-wrap cursor-pointer';
+      const activeCls = 'min-h-[32px] px-3 py-1 rounded-md font-extrabold bg-emerald-600 text-white shadow-xs transition no-wrap cursor-pointer';
+      const idleCls = 'min-h-[32px] px-3 py-1 rounded-md font-bold text-slate-400 hover:text-white transition no-wrap cursor-pointer';
       if (btn10) btn10.className = v1.takeProfitPct === 10 ? activeCls : idleCls;
       if (btn12) btn12.className = v1.takeProfitPct === 12 ? activeCls : idleCls;
 
@@ -2060,32 +2299,44 @@
 
       let v1Html = '';
       if (p.totalQty === 0) {
-        v1Html = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs flex-1 flex items-center">현재 보유 수량이 0주입니다. 새로운 사이클 1일차 매수를 진행해 주세요.</div>`;
+        v1Html = `<div class="p-4 rounded-xl bg-[#0d1526] border border-slate-800 text-slate-300 text-xs flex-1 flex items-center leading-relaxed">현재 보유 수량이 0주입니다. 새로운 사이클 1일차 매수를 체결 입력에 등록하면 오늘의 주문표가 계산됩니다.</div>`;
       } else if (v1.round >= calc.splits) {
         const qSell = Math.max(1, Math.floor(p.totalQty / 4));
-        v1Html = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex-1 flex items-center">${calc.splits}회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 매도 후 예수금을 확보합니다.</div>`;
+        v1Html = `<div class="p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-200 text-xs font-bold flex-1 flex items-center leading-relaxed">경고 · ${calc.splits}회차 시드 소진 구간: 보유 수량의 1/4 (${qSell}주) MOC/시장가 매도 후 예수금을 확보합니다.</div>`;
       } else {
         const otherPct = v1.takeProfitPct === 10 ? 12 : 10;
         const otherSell = v1.takeProfitPct === 10 ? v1.sell12 : v1.sell10;
         v1Html = `
-          <div class="rounded-xl bg-blue-50/70 border border-blue-100 p-3 flex-1 flex flex-col justify-center">
-            <div class="text-xs font-bold text-blue-900 mb-1.5">매수 주문 (장마감 LOC)</div>
-            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-blue-100">
-              <span class="text-slate-600">① 평단 LOC 매수 (50%)${renderCapBadge(v1.avgBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.avgBuy.price)} × ${v1.halfQty}주</span>
+          <div class="rounded-xl bg-sky-950/35 border border-sky-500/30 p-3 flex-1 flex flex-col justify-center gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-300">
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/30 text-[10px]">매수</span>
+                장마감 LOC 분할 주문
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">총 ${calc.targetQty}주</span>
             </div>
-            <div class="flex items-center justify-between gap-2 py-1.5">
-              <span class="text-slate-600">② 큰수 LOC 매수 (+15%)${renderCapBadge(v1.bigBuy.capped)}</span>
-              <span class="font-bold text-blue-700 no-wrap">${fmtUsd(v1.bigBuy.price)} × ${v1.bigQty}주</span>
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-sky-900/60">
+              <span class="text-slate-300 text-xs">① 평단 LOC (50%)${renderCapBadge(v1.avgBuy.capped)}</span>
+              <span class="text-sm sm:text-base font-extrabold text-sky-300 no-wrap">${fmtUsd(v1.avgBuy.price)} <span class="text-xs font-bold text-slate-300">× ${v1.halfQty}주</span></span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1">
+              <span class="text-slate-300 text-xs">② 큰수 LOC (+15%)${renderCapBadge(v1.bigBuy.capped)}</span>
+              <span class="text-sm sm:text-base font-extrabold text-sky-300 no-wrap">${fmtUsd(v1.bigBuy.price)} <span class="text-xs font-bold text-slate-300">× ${v1.bigQty}주</span></span>
             </div>
           </div>
-          <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-3 flex-1 flex flex-col justify-center">
-            <div class="text-xs font-bold text-emerald-900 mb-1.5">매도 주문 (전량 지정가 익절)</div>
-            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-100/70">
-              <span class="text-slate-600 font-bold">선택 익절 (+${v1.takeProfitPct}%)</span>
-              <span class="font-extrabold text-emerald-700 no-wrap">${fmtUsd(v1.selectedSell)} × ${p.totalQty}주</span>
+          <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/30 p-3 flex-1 flex flex-col justify-center gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-[10px]">익절</span>
+                전량 지정가 매도
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">전량 ${p.totalQty}주</span>
             </div>
-            <div class="flex items-center justify-between gap-2 py-1.5 text-slate-400">
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-emerald-900/60">
+              <span class="text-slate-200 text-xs font-extrabold">선택 익절 (+${v1.takeProfitPct}%)</span>
+              <span class="text-sm sm:text-base font-extrabold text-emerald-300 no-wrap">${fmtUsd(v1.selectedSell)} <span class="text-xs font-bold text-slate-200">× ${p.totalQty}주</span></span>
+            </div>
+            <div class="flex items-center justify-between gap-2 py-1 text-slate-400 text-xs">
               <span>참고 (+${otherPct}%)</span>
               <span class="no-wrap">${fmtUsd(otherSell)} × ${p.totalQty}주</span>
             </div>
@@ -2099,8 +2350,7 @@
         `외곽 $${strat.outerBoxLow}~$${strat.outerBoxHigh} · 실전 $${strat.practicalBoxLow}~$${strat.practicalBoxHigh}` +
         (boxAutoCurrent && boxAutoCurrent.asOf
           ? ` · 박스${boxAutoCurrent.established ? '성립' : '미성립'} ${String(boxAutoCurrent.asOf).slice(5)}`
-          : ' · 박스판정 대기') +
-        (calc.currentPrice > 0 ? ` · 현재가 ${fmtUsd(calc.currentPrice)}` : ' · 현재가 입력 필요');
+          : ' · 박스판정 대기');
 
       const clampPct = v => v === null ? 0 : Math.min(100, Math.max(0, v));
       const practicalLeft = clampPct(((strat.practicalBoxLow - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
@@ -2113,10 +2363,6 @@
         ? ((calc.currentPrice - p.avgPrice) / p.avgPrice) * 100 : null;
       const divergenceText = divergencePct === null ? '-'
         : `${divergencePct > 0 ? '+' : ''}${divergencePct.toFixed(2)}%`;
-      const divergenceCls = divergencePct === null ? 'bg-slate-100 text-slate-500 border-slate-200'
-        : divergencePct < 0 ? 'bg-blue-50 text-blue-700 border-blue-200'
-        : divergencePct > 0 ? 'bg-rose-50 text-rose-700 border-rose-200'
-        : 'bg-slate-100 text-slate-600 border-slate-200';
       const tickLeft = v => clampPct(((v - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const triggerMarkerLeft = tickLeft(d.triggerPrice);
       const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
@@ -2127,13 +2373,16 @@
         : d.practicalPos <= 100 ? '실전 박스 상단권' : '실전 박스 상단 돌파';
 
       const gateRow = (ok, label, detail) => `
-        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100">
-          <span class="text-slate-600">${label}</span>
-          <span class="no-wrap font-bold ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ok ? 'PASS' : 'FAIL'} <span class="font-semibold text-slate-500">${detail}</span></span>
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-b-0 text-xs">
+          <span class="text-slate-300">${label}</span>
+          <span class="flex items-center gap-1.5 no-wrap">
+            <span class="text-[11px] font-semibold text-slate-400">${detail}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${ok ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${ok ? '충족 PASS' : '미충족 FAIL'}</span>
+          </span>
         </div>`;
 
       const boxSituationHtml = (() => {
-        const bullet = text => `<li class="flex items-start gap-1.5"><span aria-hidden="true" class="shrink-0 font-extrabold text-blue-600">•</span><span>${text}</span></li>`;
+        const bullet = text => `<li class="flex items-start gap-1.5"><span aria-hidden="true" class="shrink-0 font-extrabold text-sky-400">•</span><span>${text}</span></li>`;
         const autoError = autoBoxErrors.get(tickerObj.id);
         const pivotText = boxAutoCurrent && Array.isArray(boxAutoCurrent.pivots) && boxAutoCurrent.pivots.length
           ? boxAutoCurrent.pivots.map(pivot => `${pivot.type === 'high' ? '고' : '저'} ${fmtUsd(pivot.price)}(${String(pivot.date).slice(5)})`).join(' → ')
@@ -2163,14 +2412,20 @@
 
       let statusHtml;
       if (p.totalQty === 0) {
-        statusHtml = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs">보유 수량이 없어 더블링 판정 대상이 아닙니다.</div>`;
+        statusHtml = `<div class="p-3 rounded-xl bg-[#0d1526] border border-slate-800 text-slate-400 text-xs font-semibold">중립 · 보유 수량이 없어 더블링 판정 대상이 아닙니다.</div>`;
       } else if (d.eligible) {
         statusHtml = `
-          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
-            <div class="text-xs font-extrabold text-emerald-900 mb-1.5">더블링 실행 가능 · 쿨다운 없이 이후 1.0 공식 계속</div>
-            <div class="flex justify-between gap-2 py-1 border-b border-emerald-100"><span class="text-slate-600">제안 수량 (현재가 기준)</span><span class="font-extrabold text-emerald-700 no-wrap">${fmtUsd(calc.currentPrice)} × ${d.suggestedQty}주 = ${fmtUsd(d.spend)}</span></div>
-            <div class="flex justify-between gap-2 py-1 border-b border-emerald-100"><span class="text-slate-600">더블링 후 평단 → 익절가 (+${v1.takeProfitPct}%)</span><span class="font-bold text-slate-800 no-wrap">${fmtUsd(d.newAvg)} → ${fmtUsd(d.newSell)}</span></div>
-            <div class="flex justify-between gap-2 py-1"><span class="text-slate-600">더블링 후 잔액 · 진행 회차</span><span class="font-bold text-slate-800 no-wrap">${fmtUsd(d.cashAfter)} (${d.cashAfterPct.toFixed(1)}%) · ${d.projectedRound.toFixed(2)}회차</span></div>
+          <div class="rounded-xl bg-emerald-950/45 border border-emerald-500/40 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px]">실행 가능</span>
+                더블링 조건 충족
+              </span>
+              <span class="text-[11px] text-emerald-200/80">쿨다운 없이 1.0 계속</span>
+            </div>
+            <div class="flex justify-between gap-2 py-1 border-b border-emerald-900/60 text-xs"><span class="text-slate-300">제안 수량 (현재가)</span><span class="font-extrabold text-emerald-300 no-wrap">${fmtUsd(calc.currentPrice)} × ${d.suggestedQty}주 = ${fmtUsd(d.spend)}</span></div>
+            <div class="flex justify-between gap-2 py-1 border-b border-emerald-900/60 text-xs"><span class="text-slate-300">실행 후 평단 → 익절(+${v1.takeProfitPct}%)</span><span class="font-bold text-slate-100 no-wrap">${fmtUsd(d.newAvg)} → ${fmtUsd(d.newSell)}</span></div>
+            <div class="flex justify-between gap-2 pt-0.5 text-xs"><span class="text-slate-300">실행 후 잔액 · 회차</span><span class="font-bold text-slate-100 no-wrap">${fmtUsd(d.cashAfter)} (${d.cashAfterPct.toFixed(1)}%) · ${d.projectedRound.toFixed(2)}회차</span></div>
           </div>`;
       } else {
         const reasons = [];
@@ -2178,53 +2433,69 @@
         if (!d.cashGate) reasons.push('잔액 50% 하한 때문에 추가 매수 여력 없음');
         if (!d.boxEstablished) reasons.push('최근 4개 변곡점 기준 박스권 미성립');
         if (d.outerBroken) reasons.push(`최근 종가 ${fmtUsd(calc.prevClose)}가 박스 하단 -10%선 ${fmtUsd(strat.outerBoxLow)} 아래로 마감해 해제·잠금`);
-        statusHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">더블링 대기: ${reasons.join(' · ') || '조건 확인 필요'}</div>`;
+        const isLocked = d.outerBroken;
+        statusHtml = `<div class="p-3 rounded-xl ${isLocked ? 'bg-rose-950/45 border border-rose-500/40 text-rose-200' : 'bg-amber-950/40 border border-amber-500/35 text-amber-200'} text-xs font-semibold leading-relaxed">
+          <span class="px-1.5 py-0.5 rounded mr-1.5 text-[10px] font-extrabold ${isLocked ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">${isLocked ? '잠금' : '대기'}</span>${reasons.join(' · ') || '조건 확인 필요'}
+        </div>`;
       }
 
       document.getElementById('doublingBody').innerHTML = `
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-slate-700">박스권 상황</span>
-            <span class="flex items-center gap-1.5 no-wrap text-slate-500">
-              <span>실전박스 내 위치 <strong class="text-blue-700">${posText(d.practicalPos)}</strong></span>
-              <span class="text-slate-300">·</span>
-              <span>현재-평단 괴리율 <strong class="${divergencePct === null ? 'text-slate-500' : divergencePct < 0 ? 'text-blue-700' : 'text-rose-600'}">${divergenceText}</strong></span>
-            </span>
+        ${statusHtml}
+        <div class="rounded-xl bg-[#0d1526] border border-slate-800 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-200">박스권 위치 <span class="text-sky-300">${posText(d.practicalPos)}</span> <span class="text-slate-400 font-semibold">(${zoneLabel})</span></span>
+            <span class="no-wrap text-[11px] text-slate-400">평단 괴리 <strong class="${divergencePct === null ? 'text-slate-400' : divergencePct < 0 ? 'text-sky-400' : 'text-rose-400'}">${divergenceText}</strong></span>
           </div>
-          <div class="mt-4 mb-0">
-          <div class="relative h-8 -mb-1 text-[11px] font-bold tabular-nums">
-            ${calc.currentPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-blue-800" style="left:${Math.min(88, Math.max(12, markerLeft))}%;"><span>현재</span><span>${fmtUsd(calc.currentPrice)}</span></span>` : ''}
+
+          <!-- 마커 범례 (겹침 방지) -->
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold tabular-nums">
+            ${calc.currentPrice > 0 ? `<span class="inline-flex items-center gap-1 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>현재 ${fmtUsd(calc.currentPrice)}</span>` : ''}
+            ${p.avgPrice > 0 ? `<span class="inline-flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>평단 ${fmtUsd(p.avgPrice)}</span>` : ''}
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="inline-flex items-center gap-1 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>발동 ${fmtUsd(d.triggerPrice)}</span>` : ''}
           </div>
+
+          <!-- 박스 위치 게이지 바 -->
           <div class="relative h-6" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
-            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-200"></div>
-            <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-blue-300/80" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-rose-600 border-2 border-white shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
-            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
-            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-blue-700 border-2 border-white shadow cursor-default z-10" style="left:${markerLeft}%;"></button>` : ''}
+            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
+            <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-sky-500/35 border-x border-sky-400/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
+            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
+            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400 border-2 border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
           </div>
-          <div class="relative h-9 -mt-0.5 text-[11px] font-bold tabular-nums">
-            <span class="absolute left-0 top-0 no-wrap font-extrabold text-slate-500" title="외곽 하단">$${strat.outerBoxLow}</span>
-            <span class="absolute top-0 -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 하단" style="left:${tickLeft(strat.practicalBoxLow)}%;">$${strat.practicalBoxLow}</span>
-            <span class="absolute top-0 -translate-x-1/2 no-wrap font-extrabold text-blue-700" title="실전 상단" style="left:${tickLeft(strat.practicalBoxHigh)}%;">$${strat.practicalBoxHigh}</span>
-            <span class="absolute right-0 top-0 no-wrap font-extrabold text-slate-500" title="외곽 상단">$${strat.outerBoxHigh}</span>
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-rose-700" style="left:${Math.min(88, Math.max(12, triggerMarkerLeft))}%;"><span>더블링</span><span>${fmtUsd(d.triggerPrice)}</span></span>` : ''}
-            ${p.avgPrice > 0 ? `<span class="absolute -translate-x-1/2 flex flex-col items-center leading-tight no-wrap text-amber-700" style="left:${Math.min(88, Math.max(12, avgMarkerLeft))}%;"><span>평단</span><span>${fmtUsd(p.avgPrice)}</span></span>` : ''}
+
+          <!-- 박스 값 표시 전용 (4칸 정렬 · 겹침 없음) -->
+          <div class="grid grid-cols-4 gap-1 text-center text-[10px] tabular-nums bg-[#111a2e] rounded-lg p-1.5 border border-slate-800/80">
+            <div><div class="text-slate-500">외곽 하단</div><div class="font-extrabold text-slate-300">$${strat.outerBoxLow}</div></div>
+            <div><div class="text-sky-400/80">실전 하단</div><div class="font-extrabold text-sky-300">$${strat.practicalBoxLow}</div></div>
+            <div><div class="text-sky-400/80">실전 상단</div><div class="font-extrabold text-sky-300">$${strat.practicalBoxHigh}</div></div>
+            <div><div class="text-slate-500">외곽 상단</div><div class="font-extrabold text-slate-300">$${strat.outerBoxHigh}</div></div>
           </div>
-          ${d.outerBroken ? `<div class="mt-3 text-[11px] font-extrabold text-rose-700">박스 하단 -10% 이탈 마감 · 박스 해제·더블링 잠금 (1.0 매수는 계속)</div>` : ''}
-          ${d.outerBreakout ? `<div class="mt-3 text-[11px] font-extrabold text-indigo-700">박스 상단 +10% 이탈 마감 · 새 변곡점 형성 확인</div>` : ''}
-          </div>
-          <ul class="mt-6 space-y-1 text-[11px] leading-relaxed text-slate-600">${boxSituationHtml}</ul>
+
+          ${d.outerBroken ? `<div class="text-[11px] font-extrabold text-rose-300 bg-rose-950/50 border border-rose-500/35 rounded-lg px-2.5 py-1.5">경고 · 박스 하단 -10% 이탈 마감 · 박스 해제·더블링 잠금 (1.0 매수는 계속)</div>` : ''}
+          ${d.outerBreakout ? `<div class="text-[11px] font-extrabold text-indigo-300 bg-indigo-950/50 border border-indigo-500/35 rounded-lg px-2.5 py-1.5">안내 · 박스 상단 +10% 돌파 마감 · 새 변곡점 형성 확인</div>` : ''}
         </div>
-        <div class="rounded-xl bg-white border border-slate-200 p-3">
-          ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동가 ${fmtUsd(d.triggerPrice)}`)}
+
+        <!-- 3대 게이트 체크 -->
+        <div class="rounded-xl bg-[#0d1526] border border-slate-800 px-3 py-1.5">
+          ${gateRow(d.priceGate, '① 현재가 ≤ 평단 -15%', `발동 ${fmtUsd(d.triggerPrice)}`)}
           ${gateRow(d.cashGate, '② 더블링 후 잔액 ≥ 50%', d.suggestedQty > 0 ? `${d.cashAfterPct.toFixed(1)}%` : `현재 ${p.cashPct.toFixed(1)}%`)}
-          ${gateRow(d.boxGate, '③ 박스권 성립·하단 이탈 아님', boxAutoCurrent ? (d.boxEstablished ? `최근종가 ${fmtUsd(calc.prevClose)}` : '미성립') : '판정 대기')}
-          <div class="flex items-center justify-between gap-2 py-1.5 text-[11px] text-slate-500">
-            <span>수량 산정: 공식 ${d.formulaQty}주 · 1:1 상한 ${p.totalQty}주 · 잔액 상한 ${d.maxQtyByCash}주 중 최소</span>
-            <span class="no-wrap font-bold text-slate-700">${d.suggestedQty}주</span>
-          </div>
+          ${gateRow(d.boxGate, '③ 박스권 성립·하단 유지', boxAutoCurrent ? (d.boxEstablished ? `종가 ${fmtUsd(calc.prevClose)}` : '미성립') : '판정 대기')}
         </div>
-        ${statusHtml}`;
+
+        <!-- 긴 상세 근거는 접어두고 탭하면 펼침 -->
+        <details class="collapsible-panel rounded-xl bg-[#0d1526] border border-slate-800">
+          <summary class="px-3 py-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
+            <span>박스 변곡점 · 상세 해설 · 수량 산정 보기</span>
+            <span class="chev text-slate-400">▼</span>
+          </summary>
+          <div class="px-3 pb-3 pt-2 border-t border-slate-800/80 space-y-2 text-[11px] text-slate-400">
+            <div class="flex items-center justify-between gap-2 bg-[#111a2e] px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <span>수량 산정 (공식 ${d.formulaQty} · 1:1 ${p.totalQty} · 잔액 ${d.maxQtyByCash} 중 최소)</span>
+              <strong class="text-slate-100 no-wrap">${d.suggestedQty}주</strong>
+            </div>
+            <ul class="space-y-1 leading-relaxed text-slate-300">${boxSituationHtml}</ul>
+          </div>
+        </details>`;
     }
 
     function renderTable(rows) {
@@ -2241,46 +2512,46 @@
       }
 
       tbody.innerHTML = filteredRows.map(r => {
-        let badge = `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold no-wrap">매수</span>`;
-        if (r.type === 'SELL_PART') badge = `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-bold no-wrap">부분매도</span>`;
-        if (r.type === 'SELL_ALL') badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold no-wrap">전량익절</span>`;
-        if (r.type === 'NOFILL') badge = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-bold no-wrap">미체결</span>`;
+        let badge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/35 text-sky-300 font-bold no-wrap">매수</span>`;
+        if (r.type === 'SELL_PART') badge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold no-wrap">부분매도</span>`;
+        if (r.type === 'SELL_ALL') badge = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold no-wrap">전량익절</span>`;
+        if (r.type === 'NOFILL') badge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 font-bold no-wrap">미체결</span>`;
 
         const memoText = r.memo && r.memo.trim() ? r.memo.trim() : '-';
         const isSell = r.type === 'SELL_PART' || r.type === 'SELL_ALL';
         const rVal = isSell ? (Number(r.rowPnL) || 0) : 0;
         const rSign = rVal > 0 ? '+' : '';
-        const rColor = !isSell ? 'text-slate-400' : getProfitColorClass(rVal);
+        const rColor = !isSell ? 'text-slate-500' : getProfitColorClass(rVal);
         const rDisplay = isSell ? `${rSign}${fmtUsd(rVal)}` : '-';
 
         const rowNo = selectedCycleFilter === 'ALL' ? r.index : r.cycleIndex;
-        const cycleBadge = `<span class="px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 font-extrabold text-[10px]">C${r.cycle}</span>`;
+        const cycleBadge = `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-extrabold text-[10px]">C${r.cycle}</span>`;
 
         return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-2 px-3 text-center font-medium text-slate-700 no-wrap" style="min-width:190px; width:190px;">
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="py-2 px-3 text-center font-medium text-slate-300 no-wrap" style="min-width:190px; width:190px;">
               <div class="inline-flex items-center justify-center gap-1">
                 ${cycleBadge}
-                <span class="text-slate-400 font-bold">#${rowNo}</span>
+                <span class="text-slate-500 font-bold">#${rowNo}</span>
                 <input type="date" value="${escapeHtml(r.date)}" aria-label="거래일자 수정" title="클릭하여 거래일자 수정" onchange="updateTransactionDate('${r.id}', this.value)" class="table-date-input tabular-nums" />
               </div>
             </td>
             <td class="py-2.5 px-3 text-center no-wrap">${badge}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-slate-800 no-wrap">${fmtUsd(r.price)}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-slate-800 no-wrap">${r.qty}주</td>
-            <td class="py-2.5 px-3 text-right font-medium text-slate-600 no-wrap">${fmtUsd(r.amount)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-slate-900 no-wrap">${r.cumQty}주</td>
-            <td class="py-2.5 px-3 text-right font-bold text-blue-600 no-wrap">${fmtUsd(r.avgAfter)}</td>
-            <td class="py-2.5 px-3 text-center font-bold text-indigo-600 no-wrap">${r.roundAfter.toFixed(2)}</td>
-            <td class="py-2.5 px-3 text-right font-medium text-slate-700 no-wrap">${fmtUsd(r.cashAfter)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-100 no-wrap">${fmtUsd(r.price)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-100 no-wrap">${r.qty}주</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-300 no-wrap">${fmtUsd(r.amount)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-white no-wrap">${r.cumQty}주</td>
+            <td class="py-2.5 px-3 text-right font-bold text-sky-300 no-wrap">${fmtUsd(r.avgAfter)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-indigo-300 no-wrap">${r.roundAfter.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-300 no-wrap">${fmtUsd(r.cashAfter)}</td>
             <td class="py-2.5 px-3 text-right font-bold ${rColor} no-wrap">${rDisplay}</td>
             <td class="py-2.5 px-3 text-left" style="max-width:175px; width:175px;">
-              <button type="button" onclick="openMemoModal('${r.id}')" title="클릭하여 메모 전체보기" class="w-full text-left truncate text-slate-600 hover:text-blue-600 hover:underline block cursor-pointer">
+              <button type="button" onclick="openMemoModal('${r.id}')" title="클릭하여 메모 전체보기" class="w-full min-h-[32px] text-left truncate text-slate-300 hover:text-sky-300 hover:underline block cursor-pointer">
                 ${escapeHtml(memoText)}
               </button>
             </td>
             <td class="py-2.5 px-3 text-center no-wrap">
-              <button type="button" onclick="deleteTransaction('${r.id}')" class="px-2 py-1 rounded text-rose-500 hover:bg-rose-50 font-bold cursor-pointer">삭제</button>
+              <button type="button" onclick="deleteTransaction('${r.id}')" class="min-h-[32px] px-2.5 py-1 rounded-lg text-rose-400 hover:bg-rose-500/15 font-bold cursor-pointer">삭제</button>
             </td>
           </tr>
         `;
@@ -2561,13 +2832,39 @@
       if (!tickerObj) return;
       const price = parseFloat(document.getElementById('txPrice').value) || 0;
       const qty = parseInt(document.getElementById('txQty').value, 10) || 0;
+      const type = document.getElementById('txType').value;
       const amount = price * qty;
       const capital = Number(tickerObj.config.usdCapital) || 0;
       const pct = capital > 0 ? (amount / capital) * 100 : 0;
       document.getElementById('txPreviewBox').innerHTML = `
         <span>${fmtUsd(amount)}</span>
-        <span class="text-blue-600">원금 대비 ${pct.toFixed(1)}%</span>
+        <span class="text-sky-400">원금 대비 ${pct.toFixed(1)}%</span>
       `;
+
+      const summaryEl = document.getElementById('txConfirmSummary');
+      if (!summaryEl) return;
+      if (price > 0 && (qty > 0 || type === 'NOFILL')) {
+        const p = computePortfolio(tickerObj);
+        const typeLabelMap = { BUY: '매수', SELL_PART: '부분매도', SELL_ALL: '전량익절', NOFILL: '미체결' };
+        const typeLabel = typeLabelMap[type] || type;
+        const warnings = [];
+        if (type === 'BUY' && amount > p.cash + 0.01) {
+          warnings.push(`주의: 잔여예수금(${fmtUsd(p.cash)}) 초과`);
+        }
+        if ((type === 'SELL_PART' || type === 'SELL_ALL') && p.totalQty > 0 && qty > p.totalQty) {
+          warnings.push(`주의: 보유수량(${p.totalQty}주) 초과`);
+        }
+        const warnHtml = warnings.length
+          ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-[11px] no-wrap">${warnings.join(' · ')}</span>`
+          : '';
+        summaryEl.innerHTML = `
+          <span>반영 예정: <strong class="text-white">${escapeHtml(tickerObj.config.ticker)} ${typeLabel}</strong> · ${fmtUsd(price)} × ${qty}주 = <strong class="text-sky-300">${fmtUsd(amount)}</strong></span>
+          ${warnHtml}
+        `;
+        summaryEl.classList.remove('hidden');
+      } else {
+        summaryEl.classList.add('hidden');
+      }
     }
 
     function addTransaction() {
@@ -2731,9 +3028,9 @@
 
       Object.keys(btns).forEach(k => {
         if (k === prov) {
-          btns[k].className = 'py-2.5 px-2 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-700 text-xs font-extrabold text-center transition cursor-pointer';
+          btns[k].className = 'min-h-[54px] py-2 px-2 rounded-xl border-2 border-sky-500 bg-sky-500/15 text-sky-300 text-xs font-extrabold text-center transition cursor-pointer';
         } else {
-          btns[k].className = 'py-2.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-extrabold text-center transition cursor-pointer';
+          btns[k].className = 'min-h-[54px] py-2 px-2 rounded-xl border border-slate-700 bg-[#0d1526] hover:bg-slate-800 text-slate-300 text-xs font-extrabold text-center transition cursor-pointer';
         }
       });
 
@@ -3012,30 +3309,30 @@
       const resBox = document.getElementById('apiTestResult');
       const sampleTicker = (state.tickers[0] && state.tickers[0].config.ticker) || 'SOXL';
       if (selectedModalProvider === 'none') {
-        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-slate-100 text-slate-700';
+        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700';
         resBox.textContent = '수동 입력 모드입니다. 대시보드 현재가 및 최근 종가 칸에 직접 숫자를 입력해 사용합니다.';
         resBox.classList.remove('hidden');
         return;
       }
       const key = document.getElementById('apiKeyInput').value.trim();
       if (!key) {
-        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-500/40';
         resBox.textContent = 'API Key를 먼저 입력해 주세요.';
         resBox.classList.remove('hidden');
         return;
       }
 
-      resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+      resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-sky-950/60 text-sky-300 border border-sky-500/40';
       resBox.textContent = `${sampleTicker} 시세 연결 테스트 중...`;
       resBox.classList.remove('hidden');
 
       try {
         const quote = await queryTickerQuote(selectedModalProvider, key, sampleTicker);
         const prevText = quote.prevClose ? ` (최근종가: ${fmtUsd(quote.prevClose)})` : '';
-        resBox.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        resBox.className = 'rounded-xl p-3 text-xs font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/40';
         resBox.textContent = `연결 성공! ${sampleTicker} 현재가: ${fmtUsd(quote.price)}${prevText}`;
       } catch (err) {
-        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        resBox.className = 'rounded-xl p-3 text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-500/40';
         resBox.textContent = `연결 실패: ${err.message}`;
       }
     }
@@ -3096,6 +3393,17 @@
       }
     }
 
+    // 대시보드를 열 때마다 현재가를 새로 가져온다.
+    // 최초 로드, 로그인 후 첫 클라우드 스냅샷 적용, 탭/앱으로 복귀할 때 호출되며
+    // API 과호출을 막기 위해 최소 60초 간격을 둔다.
+    function refreshPricesOnOpen() {
+      if (state.api.provider === 'none' || !state.api.key) return;
+      const now = Date.now();
+      if (now - lastOpenPriceRefreshAt < 60 * 1000) return;
+      lastOpenPriceRefreshAt = now;
+      refreshAllPrices(false);
+    }
+
     async function refreshAllPrices(notify = false) {
       if (state.api.provider === 'none' || !state.api.key) {
         if (notify) openApiModal();
@@ -3124,6 +3432,146 @@
       }
     }
 
+    // UI 보조 함수: 첫 화면 3초 요약, 빠른 입력 채우기, 하단 앵커 내비게이션
+    function renderQuickHero(tickerObj, p) {
+      const cfg = tickerObj.config;
+      const calc = calculateOrdersData(tickerObj, p);
+      const d = calc.doubling;
+
+      const tickerEl = document.getElementById('heroTickerBadge');
+      const priceEl = document.getElementById('heroPrice');
+      const retEl = document.getElementById('heroReturnBadge');
+      const holdEl = document.getElementById('heroHoldings');
+      const roundEl = document.getElementById('heroRound');
+      const dblBadgeEl = document.getElementById('heroDoublingBadge');
+      const dblReasonEl = document.getElementById('heroDoublingReason');
+      if (!tickerEl) return;
+
+      tickerEl.textContent = cfg.ticker;
+      priceEl.textContent = fmtUsd(p.curPrice);
+
+      const signPct = p.evalPct > 0 ? '+' : '';
+      if (p.totalQty === 0) {
+        retEl.textContent = '미보유 · 0.00%';
+        retEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold tabular-nums bg-slate-800 text-slate-300 border border-slate-700 no-wrap';
+      } else if (p.evalPct > 0.000001) {
+        retEl.textContent = `수익 ${signPct}${p.evalPct.toFixed(2)}%`;
+        retEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold tabular-nums bg-rose-500/15 text-rose-300 border border-rose-500/35 no-wrap';
+      } else if (p.evalPct < -0.000001) {
+        retEl.textContent = `손실 ${p.evalPct.toFixed(2)}%`;
+        retEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold tabular-nums bg-sky-500/15 text-sky-300 border border-sky-500/35 no-wrap';
+      } else {
+        retEl.textContent = '보합 0.00%';
+        retEl.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold tabular-nums bg-slate-800 text-slate-200 border border-slate-700 no-wrap';
+      }
+
+      holdEl.textContent = `보유 ${p.totalQty.toLocaleString()}주 · 평단 ${fmtUsd(p.avgPrice)}`;
+      roundEl.textContent = `${p.round.toFixed(2)}/${calc.splits}회차 · 잔액 ${p.cashPct.toFixed(1)}%`;
+
+      if (p.totalQty === 0) {
+        dblBadgeEl.textContent = '더블링 해당없음';
+        dblBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 border border-slate-700 text-slate-300 no-wrap';
+        dblReasonEl.textContent = '보유 수량이 0주입니다.';
+      } else if (d.eligible) {
+        dblBadgeEl.textContent = `더블링 가능 · ${d.suggestedQty}주`;
+        dblBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 no-wrap';
+        dblReasonEl.textContent = `현재가 ${fmtUsd(calc.currentPrice)} ≤ 발동가 ${fmtUsd(d.triggerPrice)} · 실행 후 잔액 ${d.cashAfterPct.toFixed(1)}%`;
+      } else if (d.outerBroken) {
+        dblBadgeEl.textContent = '더블링 잠금';
+        dblBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-500/20 border border-rose-500/45 text-rose-300 no-wrap';
+        dblReasonEl.textContent = `최근 종가 ${fmtUsd(calc.prevClose)} 박스 하단 이탈 (1.0 매수 계속)`;
+      } else {
+        dblBadgeEl.textContent = '더블링 대기';
+        dblBadgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500/15 border border-amber-500/40 text-amber-300 no-wrap';
+        const shortReasons = [];
+        if (!d.priceGate) shortReasons.push(`발동가 ${fmtUsd(d.triggerPrice)} 미도달`);
+        if (!d.cashGate) shortReasons.push('잔액 50% 하한');
+        if (!d.boxEstablished) shortReasons.push('박스권 미성립');
+        dblReasonEl.textContent = shortReasons.join(' · ') || '조건 확인 필요';
+      }
+    }
+
+    function quickFillTx(mode) {
+      const tickerObj = getActiveTickerObj();
+      if (!tickerObj) return;
+      const cfg = tickerObj.config;
+      const p = computePortfolio(tickerObj);
+      const priceEl = document.getElementById('txPrice');
+      const qtyEl = document.getElementById('txQty');
+      const typeEl = document.getElementById('txType');
+
+      if (mode === 'curPrice') {
+        const cur = Number(cfg.currentPrice) || 0;
+        if (cur > 0) {
+          priceEl.value = cur.toFixed(2);
+        } else {
+          showToast('현재가가 0입니다. 시세를 조회하거나 직접 입력해 주세요.');
+        }
+      } else if (mode === 'targetQty') {
+        typeEl.value = 'BUY';
+        qtyEl.value = Math.max(1, Number(cfg.targetQty) || 4);
+      } else if (mode === 'sellAll') {
+        if (p.totalQty <= 0) {
+          showToast('보유 수량이 0주입니다.');
+          return;
+        }
+        typeEl.value = 'SELL_ALL';
+        qtyEl.value = p.totalQty;
+        const calc = calculateOrdersData(tickerObj, p);
+        if (calc.v1.selectedSell > 0) {
+          priceEl.value = calc.v1.selectedSell.toFixed(2);
+        }
+      }
+      updateTxPreview();
+    }
+
+    function updateBottomNavVisibility() {
+      const navOv = document.getElementById('bottomNavOverview');
+      const navTk = document.getElementById('bottomNavTicker');
+      if (!navOv || !navTk) return;
+      const isOverview = state.activeView === 'OVERVIEW' || state.tickers.length === 0;
+      navOv.classList.toggle('hidden', !isOverview);
+      navTk.classList.toggle('hidden', isOverview);
+      setActiveBottomNav(isOverview ? 'sec-ov-capital' : 'sec-today');
+    }
+
+    function setActiveBottomNav(targetId) {
+      document.querySelectorAll('#bottomNavBar .bottom-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === targetId);
+      });
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      setActiveBottomNav(sectionId);
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function initBottomNavScrollSpy() {
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          const isOverview = state.activeView === 'OVERVIEW' || state.tickers.length === 0;
+          const ids = isOverview
+            ? ['sec-ov-capital', 'sec-ov-kpi', 'sec-ov-table']
+            : ['sec-today', 'sec-status', 'sec-trade', 'sec-journal', 'sec-config'];
+          let activeId = ids[0];
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            if (el.getBoundingClientRect().top <= 130) {
+              activeId = id;
+            }
+          }
+          setActiveBottomNav(activeId);
+          ticking = false;
+        });
+      }, { passive: true });
+    }
+
     // 전역 window 바인딩 (HTML 인라인 onclick 이벤트용)
     Object.assign(window, {
       switchView,
@@ -3144,6 +3592,8 @@
       confirmAddTicker,
       deleteTicker,
       updateTxPreview,
+      quickFillTx,
+      scrollToSection,
       addTransaction,
       deleteTransaction,
       clearCurrentTickerLogs,
@@ -3175,10 +3625,14 @@
     // 초기화 실행
     document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
     renderAll();
+    initBottomNavScrollSpy();
     initFirebase();
-    if (state.api.provider !== 'none' && state.api.key) {
-      refreshAllPrices(false);
-    }
+    // 열 때마다 현재가 새로 갱신 (로컬에 API 키가 있으면 즉시, 없으면 로그인 후 스냅샷에서)
+    refreshPricesOnOpen();
+    // 다른 앱/탭에 다녀와 다시 열 때도 갱신 (60초 간격 가드 적용)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshPricesOnOpen();
+    });
     // 대시보드를 열어 둔 상태에서도 미국장 마감 후 새 일봉이 확정되면 박스를 다시 분석한다.
     setInterval(() => refreshAutoBoxes(false), 30 * 60 * 1000);
   </script>
