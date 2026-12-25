@@ -2365,6 +2365,30 @@
         : `${divergencePct > 0 ? '+' : ''}${divergencePct.toFixed(2)}%`;
       const tickLeft = v => clampPct(((v - strat.outerBoxLow) / (strat.outerBoxHigh - strat.outerBoxLow)) * 100);
       const triggerMarkerLeft = tickLeft(d.triggerPrice);
+      // 라벨 겹침 방지: 마커가 가까워도 라벨 중심 간 최소 간격(%)을 확보해 좌우로 벌린다.
+      const labelLefts = (() => {
+        const items = [];
+        if (p.avgPrice > 0 && d.triggerPrice > 0) items.push({ key: 'trigger', left: triggerMarkerLeft });
+        if (p.avgPrice > 0) items.push({ key: 'avg', left: avgMarkerLeft });
+        if (calc.currentPrice > 0) items.push({ key: 'current', left: markerLeft });
+        const MIN_GAP = 19, LO = 9, HI = 91;
+        items.sort((a, b) => a.left - b.left);
+        items.forEach(it => { it.left = Math.min(HI, Math.max(LO, it.left)); });
+        for (let i = 1; i < items.length; i++) {
+          if (items[i].left - items[i - 1].left < MIN_GAP) items[i].left = items[i - 1].left + MIN_GAP;
+        }
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (items[i].left > HI) items[i].left = HI;
+          if (i > 0 && items[i].left - items[i - 1].left < MIN_GAP) items[i - 1].left = items[i].left - MIN_GAP;
+        }
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].left < LO) items[i].left = LO;
+          if (i > 0 && items[i].left - items[i - 1].left < MIN_GAP) items[i].left = items[i - 1].left + MIN_GAP;
+        }
+        const map = {};
+        items.forEach(it => { map[it.key] = it.left; });
+        return map;
+      })();
       const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
       const zoneLabel = d.practicalPos === null ? '현재가 없음'
         : d.practicalPos < 0 ? '실전 박스 하단 이탈'
@@ -2449,9 +2473,9 @@
 
           <!-- 박스 위치 게이지 바: 현재가·평단·더블링 가격 라벨을 각 마커 버튼 바로 위에 표시 -->
           <div class="relative h-14" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${Math.min(92, Math.max(8, triggerMarkerLeft))}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
-            ${p.avgPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${Math.min(92, Math.max(8, avgMarkerLeft))}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
-            ${calc.currentPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-20" style="left:${Math.min(92, Math.max(8, markerLeft))}%;"><div class="text-[10px] font-bold text-sky-300">현재가</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div></div>` : ''}
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${labelLefts.trigger}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
+            ${p.avgPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${labelLefts.avg}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
+            ${calc.currentPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-20" style="left:${labelLefts.current}%;"><div class="text-[10px] font-bold text-sky-300">현재가</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div></div>` : ''}
             <div class="absolute left-0 right-0 bottom-[6px] h-3 rounded-full bg-slate-800 border border-slate-700"></div>
             <div class="absolute bottom-[6px] h-3 rounded-full bg-sky-500/35 border-x border-sky-400/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
             ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute bottom-[5px] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
