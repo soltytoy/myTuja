@@ -2447,20 +2447,16 @@
             <span class="no-wrap text-[11px] text-slate-400">평단 괴리 <strong class="${divergencePct === null ? 'text-slate-400' : divergencePct < 0 ? 'text-sky-400' : 'text-rose-400'}">${divergenceText}</strong></span>
           </div>
 
-          <!-- 마커 범례 (겹침 방지) -->
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold tabular-nums">
-            ${calc.currentPrice > 0 ? `<span class="inline-flex items-center gap-1 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>현재 ${fmtUsd(calc.currentPrice)}</span>` : ''}
-            ${p.avgPrice > 0 ? `<span class="inline-flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>평단 ${fmtUsd(p.avgPrice)}</span>` : ''}
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<span class="inline-flex items-center gap-1 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>발동 ${fmtUsd(d.triggerPrice)}</span>` : ''}
-          </div>
-
-          <!-- 박스 위치 게이지 바 -->
-          <div class="relative h-6" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
-            <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-3 rounded-full bg-slate-800 border border-slate-700"></div>
-            <div class="absolute top-1/2 -translate-y-1/2 h-3 rounded-full bg-sky-500/35 border-x border-sky-400/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
-            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
-            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400 border-2 border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
+          <!-- 박스 위치 게이지 바: 현재가·평단·더블링 가격 라벨을 각 마커 버튼 바로 위에 표시 -->
+          <div class="relative h-14" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${Math.min(92, Math.max(8, triggerMarkerLeft))}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
+            ${p.avgPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${Math.min(92, Math.max(8, avgMarkerLeft))}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
+            ${calc.currentPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-20" style="left:${Math.min(92, Math.max(8, markerLeft))}%;"><div class="text-[10px] font-bold text-sky-300">현재가</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div></div>` : ''}
+            <div class="absolute left-0 right-0 bottom-[6px] h-3 rounded-full bg-slate-800 border border-slate-700"></div>
+            <div class="absolute bottom-[6px] h-3 rounded-full bg-sky-500/35 border-x border-sky-400/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
+            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute bottom-[5px] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
+            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute bottom-[5px] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
+            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute bottom-[4px] -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400 border-2 border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
           </div>
 
           <!-- 박스 값 표시 전용 (4칸 정렬 · 겹침 없음) -->
