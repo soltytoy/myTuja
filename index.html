@@ -2371,6 +2371,14 @@
         && Math.abs(avgMarkerLeft - markerLeft) < 15;
       const avgAttachRight = avgMarkerLeft >= markerLeft;
       const sellMarkerLeft = (p.totalQty > 0 && v1.selectedSell > 0) ? tickLeft(v1.selectedSell) : null;
+      // 익절 라벨이 현재·평단 라벨(붙은 경우 포함)과 겹치면 오른쪽으로 밀어준다
+      const sellLabelLeft = (() => {
+        if (sellMarkerLeft === null) return null;
+        const clusterRight = (avgAttachedToCurrent && avgAttachRight)
+          ? markerLeft + 23
+          : Math.max(p.avgPrice > 0 ? avgMarkerLeft + 7 : 0, calc.currentPrice > 0 ? markerLeft + 7 : 0);
+        return Math.min(91, Math.max(sellMarkerLeft, clusterRight + 9.5));
+      })();
       const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
       const zoneLabel = d.practicalPos === null ? '현재가 없음'
         : d.practicalPos < 0 ? '실전 박스 하단 이탈'
@@ -2469,7 +2477,7 @@
               ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-[6px] -translate-x-1/2 rotate-45 w-3 h-3 rounded-[3px] bg-amber-500 border-2 border-white shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
               ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-[3px] -translate-x-1/2 w-[18px] h-[18px] rounded-full bg-blue-600 border-[3px] border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
               ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums bg-rose-500/15 border border-rose-500/40 px-2.5 py-1 rounded-xl z-10 whitespace-nowrap" style="left:${triggerMarkerLeft}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
-              ${sellMarkerLeft !== null ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-10 whitespace-nowrap" style="left:${sellMarkerLeft}%;"><div class="text-[10px] font-bold text-purple-300">익절 +${v1.takeProfitPct}%</div><div class="text-[11px] font-extrabold text-purple-300">${fmtUsd(v1.selectedSell)}</div></div>` : ''}
+              ${sellMarkerLeft !== null ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-10 whitespace-nowrap" style="left:${sellLabelLeft}%;"><div class="text-[10px] font-bold text-purple-300">익절 +${v1.takeProfitPct}%</div><div class="text-[11px] font-extrabold text-purple-300">${fmtUsd(v1.selectedSell)}</div></div>` : ''}
               ${p.avgPrice > 0 && !avgAttachedToCurrent ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-10 whitespace-nowrap" style="left:${avgMarkerLeft}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
               ${calc.currentPrice > 0 ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-20 whitespace-nowrap" style="left:${markerLeft}%;"><div class="text-[10px] font-bold text-sky-300">현재</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div>${avgAttachedToCurrent ? `<div class="absolute top-0 ${avgAttachRight ? 'left-[calc(100%+6px)]' : 'right-[calc(100%+6px)]'} text-center leading-tight tabular-nums whitespace-nowrap"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}</div>` : ''}
             </div>
