@@ -2368,8 +2368,9 @@
       // 라벨은 마커 버튼 정중앙 위에 표시한다. 단, 평단 라벨이 현재가 라벨과 겹치면
       // 현재가는 그대로 두고 평단만 현재가 라벨 바로 옆(평단이 있는 방향)에 붙인다.
       const avgAttachedToCurrent = p.avgPrice > 0 && calc.currentPrice > 0
-        && Math.abs(avgMarkerLeft - markerLeft) < 13.5;
+        && Math.abs(avgMarkerLeft - markerLeft) < 15;
       const avgAttachRight = avgMarkerLeft >= markerLeft;
+      const sellMarkerLeft = (p.totalQty > 0 && v1.selectedSell > 0) ? tickLeft(v1.selectedSell) : null;
       const posText = v => v === null ? '-' : `${v.toFixed(1)}%`;
       const zoneLabel = d.practicalPos === null ? '현재가 없음'
         : d.practicalPos < 0 ? '실전 박스 하단 이탈'
@@ -2452,24 +2453,24 @@
             <span class="no-wrap text-[11px] text-slate-400">평단 괴리 <strong class="${divergencePct === null ? 'text-slate-400' : divergencePct < 0 ? 'text-sky-400' : 'text-rose-400'}">${divergenceText}</strong></span>
           </div>
 
-          <!-- 박스 위치 게이지 바: 현재가·평단·더블링 가격 라벨을 각 마커 버튼 바로 위에 표시 -->
-          <div class="relative h-14" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 괴리율 ${divergenceText}">
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${triggerMarkerLeft}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
-            ${p.avgPrice > 0 && !avgAttachedToCurrent ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-10" style="left:${avgMarkerLeft}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
-            ${calc.currentPrice > 0 ? `<div class="absolute top-0 -translate-x-1/2 text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded z-20" style="left:${markerLeft}%;"><div class="text-[10px] font-bold text-sky-300">현재가</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div>${avgAttachedToCurrent ? `<div class="absolute top-0 ${avgAttachRight ? 'left-[calc(100%+2px)]' : 'right-[calc(100%+2px)]'} text-center leading-tight tabular-nums bg-[#0d1526]/85 px-1 rounded whitespace-nowrap"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}</div>` : ''}
-            <div class="absolute left-0 right-0 bottom-[6px] h-3 rounded-full bg-slate-800 border border-slate-700"></div>
-            <div class="absolute bottom-[6px] h-3 rounded-full bg-sky-500/35 border-x border-sky-400/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
-            ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute bottom-[5px] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
-            ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute bottom-[5px] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-[#0d1526] shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
-            ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute bottom-[4px] -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400 border-2 border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
-          </div>
-
-          <!-- 박스 값 표시 전용 (4칸 정렬 · 겹침 없음) -->
-          <div class="grid grid-cols-4 gap-1 text-center text-[10px] tabular-nums bg-[#111a2e] rounded-lg p-1.5 border border-slate-800/80">
-            <div><div class="text-slate-500">외곽 하단</div><div class="font-extrabold text-slate-300">$${strat.outerBoxLow}</div></div>
-            <div><div class="text-sky-400/80">실전 하단</div><div class="font-extrabold text-sky-300">$${strat.practicalBoxLow}</div></div>
-            <div><div class="text-sky-400/80">실전 상단</div><div class="font-extrabold text-sky-300">$${strat.practicalBoxHigh}</div></div>
-            <div><div class="text-slate-500">외곽 상단</div><div class="font-extrabold text-slate-300">$${strat.outerBoxHigh}</div></div>
+          <!-- 박스 위치 게이지: 박스값은 바 위 양끝, 가격 라벨은 마커 아래 중앙 -->
+          <div>
+            <div class="flex items-end justify-between text-[11px] font-bold tabular-nums px-0.5">
+              <span class="flex gap-2.5"><span class="text-slate-400">$${strat.outerBoxLow}</span><span class="text-sky-300">$${strat.practicalBoxLow}</span></span>
+              <span class="flex gap-2.5"><span class="text-sky-300">$${strat.practicalBoxHigh}</span><span class="text-slate-400">$${strat.outerBoxHigh}</span></span>
+            </div>
+            <div class="relative h-[74px] mt-1" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 익절가 ${fmtUsd(v1.selectedSell)}, 괴리율 ${divergenceText}">
+              <div class="absolute left-0 right-0 top-[5px] h-3.5 rounded-full bg-slate-700/60"></div>
+              <div class="absolute top-[5px] h-3.5 rounded-full bg-sky-500/70" style="left:${practicalLeft}%; width:${practicalWidth}%;"></div>
+              ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<button type="button" title="더블링 발동가 ${fmtUsd(d.triggerPrice)}" class="absolute top-[6px] -translate-x-1/2 w-3 h-3 rounded-full bg-rose-500 border-2 border-white shadow cursor-default z-10" style="left:${triggerMarkerLeft}%;"></button>` : ''}
+              ${sellMarkerLeft !== null ? `<button type="button" title="익절 +${v1.takeProfitPct}% ${fmtUsd(v1.selectedSell)}" class="absolute top-[6px] -translate-x-1/2 w-3 h-3 rounded-full bg-purple-500 border-2 border-white shadow cursor-default z-10" style="left:${sellMarkerLeft}%;"></button>` : ''}
+              ${p.avgPrice > 0 ? `<button type="button" title="평단 ${fmtUsd(p.avgPrice)}" class="absolute top-[6px] -translate-x-1/2 rotate-45 w-3 h-3 rounded-[3px] bg-amber-500 border-2 border-white shadow cursor-default z-10" style="left:${avgMarkerLeft}%;"></button>` : ''}
+              ${calc.currentPrice > 0 ? `<button type="button" title="현재가 ${fmtUsd(calc.currentPrice)}" class="absolute top-[3px] -translate-x-1/2 w-[18px] h-[18px] rounded-full bg-blue-600 border-[3px] border-white shadow cursor-default z-20" style="left:${markerLeft}%;"></button>` : ''}
+              ${p.avgPrice > 0 && d.triggerPrice > 0 ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums bg-rose-500/15 border border-rose-500/40 px-2.5 py-1 rounded-xl z-10 whitespace-nowrap" style="left:${triggerMarkerLeft}%;"><div class="text-[10px] font-bold text-rose-300">더블링</div><div class="text-[11px] font-extrabold text-rose-300">${fmtUsd(d.triggerPrice)}</div></div>` : ''}
+              ${sellMarkerLeft !== null ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-10 whitespace-nowrap" style="left:${sellMarkerLeft}%;"><div class="text-[10px] font-bold text-purple-300">익절 +${v1.takeProfitPct}%</div><div class="text-[11px] font-extrabold text-purple-300">${fmtUsd(v1.selectedSell)}</div></div>` : ''}
+              ${p.avgPrice > 0 && !avgAttachedToCurrent ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-10 whitespace-nowrap" style="left:${avgMarkerLeft}%;"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}
+              ${calc.currentPrice > 0 ? `<div class="absolute top-[28px] -translate-x-1/2 text-center leading-tight tabular-nums z-20 whitespace-nowrap" style="left:${markerLeft}%;"><div class="text-[10px] font-bold text-sky-300">현재</div><div class="text-[11px] font-extrabold text-sky-300">${fmtUsd(calc.currentPrice)}</div>${avgAttachedToCurrent ? `<div class="absolute top-0 ${avgAttachRight ? 'left-[calc(100%+6px)]' : 'right-[calc(100%+6px)]'} text-center leading-tight tabular-nums whitespace-nowrap"><div class="text-[10px] font-bold text-amber-300">평단</div><div class="text-[11px] font-extrabold text-amber-300">${fmtUsd(p.avgPrice)}</div></div>` : ''}</div>` : ''}
+            </div>
           </div>
 
           ${d.outerBroken ? `<div class="text-[11px] font-extrabold text-rose-300 bg-rose-950/50 border border-rose-500/35 rounded-lg px-2.5 py-1.5">경고 · 박스 하단 -10% 이탈 마감 · 박스 해제·더블링 잠금 (1.0 매수는 계속)</div>` : ''}
