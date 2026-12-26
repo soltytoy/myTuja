@@ -2455,9 +2455,11 @@
 
           <!-- 박스 위치 게이지: 박스값은 바 위 양끝, 가격 라벨은 마커 아래 중앙 -->
           <div>
-            <div class="flex items-end justify-between text-[11px] font-bold tabular-nums px-0.5">
-              <span class="flex gap-2.5"><span class="text-slate-400">$${strat.outerBoxLow}</span><span class="text-sky-300">$${strat.practicalBoxLow}</span></span>
-              <span class="flex gap-2.5"><span class="text-sky-300">$${strat.practicalBoxHigh}</span><span class="text-slate-400">$${strat.outerBoxHigh}</span></span>
+            <div class="relative h-5 text-[11px] font-bold tabular-nums">
+              <span class="absolute left-0 top-0 text-slate-400">$${strat.outerBoxLow}</span>
+              <span class="absolute top-0 -translate-x-[20%] text-sky-300 whitespace-nowrap" style="left:${practicalLeft}%;">$${strat.practicalBoxLow}</span>
+              <span class="absolute top-0 -translate-x-[80%] text-sky-300 whitespace-nowrap" style="left:${practicalLeft + practicalWidth}%;">$${strat.practicalBoxHigh}</span>
+              <span class="absolute right-0 top-0 text-slate-400">$${strat.outerBoxHigh}</span>
             </div>
             <div class="relative h-[74px] mt-1" role="img" aria-label="박스 막대: 평단 ${fmtUsd(p.avgPrice)}, 현재가 ${fmtUsd(calc.currentPrice)}, 더블링 발동가 ${fmtUsd(d.triggerPrice)}, 익절가 ${fmtUsd(v1.selectedSell)}, 괴리율 ${divergenceText}">
               <div class="absolute left-0 right-0 top-[5px] h-3.5 rounded-full bg-slate-700/60"></div>
